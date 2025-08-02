@@ -8,6 +8,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 
 - updates to the `th.json` language file (#2528) (@tomzt)
 - refreshed icons: security system
+- refreshed icons: lock mechanism
 
 ### Homebridge Dependencies
 
