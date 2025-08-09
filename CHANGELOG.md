@@ -10,6 +10,12 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - refreshed icons: lock mechanism
 - refreshed icons: irrigation system + valves
 - refreshed icons: light, leak, motion, occ. sensor
+- Expand/Collapse state saving for Update Information - Docker Information #2529
+
+### Other Changes
+
+- update `@homebridge/node-pty-prebuilt-multiarch` to `v0.14-beta`
+- fix saving custom attributes for ui layouts
 
 ### Other Changes
 
@@ -18,7 +24,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 ### Homebridge Dependencies
 
 - `@homebridge/hap-client` @ `v3.1.1`
-- `@homebridge/node-pty-prebuilt-multiarch` @ `v0.13.1`
+- `@homebridge/node-pty-prebuilt-multiarch` @ `v0.14.1-beta`
 - `@homebridge/plugin-ui-utils` @ `v2.1.0`
 
 ## v5.4.1 (2025-08-05)
