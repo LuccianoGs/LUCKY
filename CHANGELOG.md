@@ -13,6 +13,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - refreshed icons: light, leak, motion, occ. sensor
 - expand/collapse state saving for update information - docker information (#2529) (@NorthernMan54)
 - refreshed icons: lightbulb, switch, outlet + unknown
+- refreshed icons: heater, cooler, humidifier + dehumidifier
 
 ### Homebridge Dependencies
 
