@@ -15,6 +15,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - expand/collapse state saving for update information - docker information (#2529) (@NorthernMan54)
 - refreshed icons: lightbulb, switch, outlet + unknown
 - refreshed icons: heater, cooler, de/humidifier + thermostat
+- put services types into translatable strings
 
 ### Homebridge Dependencies
 
