@@ -18,6 +18,10 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - put services types into translatable strings
 - updates to the credits modal
 
+### Other Changes
+
+- preserve custom service info for undiscovered accessories
+
 ### Homebridge Dependencies
 
 - `@homebridge/hap-client` @ `v3.1.1`
