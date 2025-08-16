@@ -17,6 +17,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - refreshed icons: heater, cooler, de/humidifier + thermostat
 - put services types into translatable strings
 - updates to the credits modal
+- recommend child bridges for accessory-based plugins
 
 ### Other Changes
 
