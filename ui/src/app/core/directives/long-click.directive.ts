@@ -8,6 +8,7 @@ import { Directive, HostListener, Input, OnDestroy, output } from '@angular/core
 export class LongClickDirective implements OnDestroy {
   private downTimeout: NodeJS.Timeout
   private done = false
+  private touchInProgress = false
 
   @Input() public duration = 350
 
@@ -21,44 +22,66 @@ export class LongClickDirective implements OnDestroy {
 
   @HostListener('mouseup', ['$event'])
   public onMouseUp(event: MouseEvent): void {
-    clearTimeout(this.downTimeout)
-    if (!this.done) {
-      this.done = true
-      this.shortClick.emit(event)
+    if (!this.touchInProgress) {
+      clearTimeout(this.downTimeout)
+      if (!this.done) {
+        this.done = true
+        this.shortClick.emit(event)
+      }
     }
   }
 
   @HostListener('touchend', ['$event'])
   public onTouchEnd(event: TouchEvent): void {
     clearTimeout(this.downTimeout)
-    event.preventDefault()
-    event.stopPropagation()
+
+    if (event.cancelable) {
+      event.preventDefault()
+    }
+
     if (!this.done) {
       this.done = true
       this.shortClick.emit(event)
     }
+
+    setTimeout(() => {
+      this.touchInProgress = false
+    }, 50)
   }
 
   @HostListener('touchstart', ['$event'])
   @HostListener('mousedown', ['$event'])
   public onMouseDown(event: MouseEvent | TouchEvent): void {
-    // Check for the left mouse button (button 0) in case of mouse event
-    if (event instanceof MouseEvent && event.button !== 0) {
+    if (event instanceof TouchEvent) {
+      this.touchInProgress = true
+      this.done = false
+
+      if (event.cancelable) {
+        event.preventDefault()
+      }
+
+      this.downTimeout = setTimeout(() => {
+        if (!this.done) {
+          this.done = true
+          this.longClick.emit(event)
+        }
+      }, this.duration)
       return
     }
-    this.done = false
 
-    if (event instanceof TouchEvent) {
-      event.preventDefault()
-      event.stopPropagation()
-    }
-
-    this.downTimeout = setTimeout(() => {
-      if (!this.done) {
-        this.done = true
-        this.longClick.emit(event)
+    if (event instanceof MouseEvent) {
+      if (!this.touchInProgress) {
+        if (event.button === 0) {
+          this.done = false
+          this.downTimeout = setTimeout(() => {
+            if (!this.done) {
+              this.done = true
+              this.longClick.emit(event)
+            }
+          }, this.duration)
+        }
       }
-    }, this.duration)
+    }
   }
 
   @HostListener('mousemove', ['$event'])
@@ -70,5 +93,6 @@ export class LongClickDirective implements OnDestroy {
 
   public ngOnDestroy() {
     clearTimeout(this.downTimeout)
+    this.touchInProgress = false
   }
 }
