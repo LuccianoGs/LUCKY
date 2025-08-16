@@ -16,6 +16,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - refreshed icons: lightbulb, switch, outlet + unknown
 - refreshed icons: heater, cooler, de/humidifier + thermostat
 - put services types into translatable strings
+- updates to the credits modal
 
 ### Homebridge Dependencies
 
