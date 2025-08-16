@@ -7,6 +7,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 ### UI Changes
 
 - refreshed icons: heater, cooler, de/humidifier + thermostat
+- put services types into translatable strings
 
 ### Homebridge Dependencies
 
