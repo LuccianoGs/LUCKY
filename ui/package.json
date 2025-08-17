@@ -69,6 +69,7 @@
     "@types/qrcode": "^1.5.5",
     "@types/semver": "^7.7.0",
     "he": "^1.2.0",
+    "monaco-editor": "^0.52.2",
     "patch-package": "^8.0.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
