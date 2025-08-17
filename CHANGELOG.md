@@ -18,6 +18,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - put services types into translatable strings
 - updates to the credits modal
 - recommend child bridges for accessory-based plugins
+- fix for accessory control issue on android-edge/chrome
 
 ### Other Changes
 
