@@ -31,6 +31,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - preserve custom service info for undiscovered accessories
 - minor performance updates
 - refactor function to detect changes to json config on save
+- ignore some host settings in dev mode for compatibility
 
 ### Homebridge Dependencies
 
