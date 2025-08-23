@@ -28,6 +28,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - fix link to swagger docs in development mode
 - fix host and reverse proxy host settings not showing current value
 - added initial implementation for using a webroot
+- prevent url-based settings from being changed from a pwa
 
 ### Other Changes
 
