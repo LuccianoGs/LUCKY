@@ -1,7 +1,7 @@
 /* global NodeJS */
 import { NgClass } from '@angular/common'
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
 
@@ -20,6 +20,7 @@ import { IoNamespace, WsService } from '@/app/core/ws.service'
 })
 export class RestartComponent implements OnInit, OnDestroy {
   private $api = inject(ApiService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -28,6 +29,7 @@ export class RestartComponent implements OnInit, OnDestroy {
   private checkTimeout: NodeJS.Timeout
   private checkDelay: NodeJS.Timeout
   private io: IoNamespace
+  private refreshOnceBackOnline = false
 
   public uiOnline = false
   public error: any = false
@@ -41,9 +43,14 @@ export class RestartComponent implements OnInit, OnDestroy {
       this.$settings.getAppSettings().catch(() => { /* do nothing */ })
     })
 
-    // Some actions like accessory cache removal have already started the restart process
-    // So don't bother restarting the server again when not needed
-    const restarting = this.$router.parseUrl(this.$router.url).queryParams.restarting
+    // Some custom flow can be run via the use of query params
+    const queryParams = this.$router.parseUrl(this.$router.url).queryParams
+
+    // (1) Actions like accessory cache removal have already started the restart process, so we don't need to do it again
+    const restarting = queryParams.restarting === 'true'
+
+    // (2) Actions like updating the UI require a full page reload once the server is back online
+    this.refreshOnceBackOnline = queryParams.refreshOnceBackOnline === 'true'
 
     if (restarting) {
       this.uiOnline = true
@@ -67,7 +74,12 @@ export class RestartComponent implements OnInit, OnDestroy {
   }
 
   public viewLogs() {
-    this.$router.navigate(['/logs'])
+    // Check if webroot has changed during restart
+    if (this.$settings.webroot !== this.$settings.originalWebroot) {
+      this.$router.navigate(!this.$settings.webroot || this.$settings.webroot === '/' ? ['/logs'] : [`${this.$settings.webroot}/logs`], { replaceUrl: true })
+    } else {
+      this.$router.navigate(['/logs'], { relativeTo: this.$route })
+    }
   }
 
   public ngOnDestroy() {
@@ -83,8 +95,19 @@ export class RestartComponent implements OnInit, OnDestroy {
       this.io.socket.on('homebridge-status', (data) => {
         this.uiOnline = true
         if (data.status === 'up' || data.status === 'pending') {
-          this.$toastr.success(this.$translate.instant('restart.toast_server_restarted'), this.$translate.instant('toast.title_success'))
-          this.$router.navigate(['/'])
+          if (this.refreshOnceBackOnline) {
+            // Take the user back to the status page and do a full reload
+            window.location.href = './'
+          } else {
+            this.$toastr.success(this.$translate.instant('restart.toast_server_restarted'), this.$translate.instant('toast.title_success'))
+
+            // Check if webroot has changed during restart
+            if (this.$settings.webroot !== this.$settings.originalWebroot) {
+              this.$router.navigate(!this.$settings.webroot || this.$settings.webroot === '/' ? ['/'] : [`${this.$settings.webroot}/`], { replaceUrl: true })
+            } else {
+              this.$router.navigate(['/'], { relativeTo: this.$route })
+            }
+          }
         }
       })
     }, 7000)

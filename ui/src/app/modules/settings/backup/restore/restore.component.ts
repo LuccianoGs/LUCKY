@@ -1,6 +1,6 @@
 import { HttpEventType, HttpResponse } from '@angular/common/http'
 import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { FitAddon } from '@xterm/addon-fit'
@@ -20,7 +20,8 @@ export class RestoreComponent implements OnInit, OnDestroy {
   private $activeModal = inject(NgbActiveModal)
   private $api = inject(ApiService)
   private $modal = inject(NgbModal)
-  private $route = inject(Router)
+  private $route = inject(ActivatedRoute)
+  private $router = inject(Router)
   private $toastr = inject(ToastrService)
   private $translate = inject(TranslateService)
   private $ws = inject(WsService)
@@ -89,7 +90,7 @@ export class RestoreComponent implements OnInit, OnDestroy {
     this.$api.put('/backup/restart', {}).subscribe({
       next: () => {
         this.$activeModal.close(true)
-        this.$route.navigate(['/'])
+        this.$router.navigate(['/'], { relativeTo: this.$route })
       },
       error: () => {},
     })

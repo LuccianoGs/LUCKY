@@ -2,7 +2,7 @@ import type { ChildBridge, PluginSchema } from '@/app/core/manage-plugins/manage
 
 import { Component, inject, Input, OnInit } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import {
   NgbAccordionBody,
   NgbAccordionCollapse,
@@ -57,6 +57,7 @@ export class ManualConfigComponent implements OnInit {
   private $md = inject(MobileDetectService)
   private $modal = inject(NgbModal)
   private $plugin = inject(ManagePluginsService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -190,7 +191,7 @@ export class ManualConfigComponent implements OnInit {
   }
 
   public openFullConfigEditor() {
-    this.$router.navigate(['/config'])
+    this.$router.navigate(['/config'], { relativeTo: this.$route })
     this.$activeModal.close()
   }
 

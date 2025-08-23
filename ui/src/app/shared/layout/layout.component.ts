@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common'
 import { Component, inject, OnInit } from '@angular/core'
-import { Router, RouterOutlet } from '@angular/router'
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom } from 'rxjs'
@@ -27,6 +27,7 @@ import { environment } from '@/environments/environment'
 export class LayoutComponent implements OnInit {
   private $auth = inject(AuthService)
   private $modal = inject(NgbModal)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $translate = inject(TranslateService)
@@ -49,7 +50,7 @@ export class LayoutComponent implements OnInit {
       await firstValueFrom(this.$settings.onSettingsLoaded)
     }
 
-    if (this.$router.url !== '/restart' && lt(this.$settings.uiVersion, environment.serverTarget)) {
+    if (!this.$router.url.endsWith('/restart') && lt(this.$settings.uiVersion, environment.serverTarget)) {
       // eslint-disable-next-line no-console
       console.log(`Server restart required. UI Version: ${environment.serverTarget} - Server Version: ${this.$settings.uiVersion} `)
       const ref = this.$modal.open(ConfirmComponent, {
@@ -66,7 +67,7 @@ export class LayoutComponent implements OnInit {
       ref.componentInstance.faIconClass = 'fas fa-power-off orange-text'
 
       ref.result
-        .then(() => this.$router.navigate(['/restart']))
+        .then(() => this.$router.navigate(['/restart'], { relativeTo: this.$route }))
         .catch(() => { /* do nothing */ })
     }
   }

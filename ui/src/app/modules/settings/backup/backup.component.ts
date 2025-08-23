@@ -1,7 +1,7 @@
 import { DatePipe, NgClass } from '@angular/common'
 import { Component, inject, OnInit } from '@angular/core'
 import { FormControl, ReactiveFormsModule } from '@angular/forms'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal, NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { saveAs } from 'file-saver'
@@ -30,6 +30,7 @@ export class BackupComponent implements OnInit {
   private $api = inject(ApiService)
   private $backup = inject(BackupService)
   private $modal = inject(NgbModal)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -199,7 +200,7 @@ export class BackupComponent implements OnInit {
 
       if (ref && ref.onTap) {
         ref.onTap.subscribe(() => {
-          this.$router.navigate(['/restart'])
+          this.$router.navigate(['/restart'], { relativeTo: this.$route })
         })
       }
     }

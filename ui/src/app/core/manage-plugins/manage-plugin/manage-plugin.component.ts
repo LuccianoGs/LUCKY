@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common'
 import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import {
   NgbActiveModal,
   NgbModal,
@@ -51,6 +51,7 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
   private $api = inject(ApiService)
   private $backup = inject(BackupService)
   private $modal = inject(NgbModal)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -175,26 +176,32 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
       next: async () => {
         // Updating the UI needs a restart straight away
         if (this.pluginName === 'homebridge-config-ui-x') {
+          this.$activeModal.close()
           this.$api.put('/platform-tools/hb-service/set-full-service-restart-flag', {}).subscribe({
             next: () => {
-              window.location.href = '/restart'
+              this.$router.navigate(['/restart'], {
+                relativeTo: this.$route,
+                queryParams: { refreshOnceBackOnline: true },
+              })
             },
             error: (error) => {
               console.error(error)
-              window.location.href = '/restart'
+              this.$router.navigate(['/restart'], {
+                relativeTo: this.$route,
+                queryParams: { refreshOnceBackOnline: true },
+              })
             },
           })
-          return
+        } else {
+          try {
+            await this.getChildBridges()
+          } catch (error) {
+            console.error(error)
+          }
+          this.actionComplete = true
+          this.justUpdatedPlugin = true
+          this.$router.navigate(['/plugins'], { relativeTo: this.$route })
         }
-
-        try {
-          await this.getChildBridges()
-        } catch (error) {
-          console.error(error)
-        }
-        this.actionComplete = true
-        this.justUpdatedPlugin = true
-        this.$router.navigate(['/plugins'])
       },
       error: (error) => {
         this.actionFailed = true
@@ -205,7 +212,7 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
   }
 
   public onRestartHomebridgeClick(): void {
-    this.$router.navigate(['/restart'])
+    this.$router.navigate(['/restart'], { relativeTo: this.$route })
     this.$activeModal.close()
   }
 
@@ -276,7 +283,7 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
       error: (error) => {
         this.actionFailed = true
         console.error(error)
-        this.$router.navigate(['/plugins'])
+        this.$router.navigate(['/plugins'], { relativeTo: this.$route })
         this.$toastr.error(error.message, this.$translate.instant('toast.title_error'))
       },
     })
@@ -290,7 +297,7 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
     }).subscribe({
       next: () => {
         this.$activeModal.close()
-        this.$router.navigate(['/plugins'])
+        this.$router.navigate(['/plugins'], { relativeTo: this.$route })
         this.$modal.open(RestartHomebridgeComponent, {
           size: 'lg',
           backdrop: 'static',
@@ -332,11 +339,11 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
           this.$activeModal.close()
           this.$api.put('/platform-tools/hb-service/set-full-service-restart-flag', {}).subscribe({
             next: () => {
-              this.$router.navigate(['/restart'])
+              this.$router.navigate(['restart'], { relativeTo: this.$route })
             },
             error: (error) => {
               console.error(error)
-              this.$router.navigate(['/restart'])
+              this.$router.navigate(['restart'], { relativeTo: this.$route })
             },
           })
         },

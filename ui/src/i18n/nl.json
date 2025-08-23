@@ -546,6 +546,8 @@
   "settings.network.title_network_interfaces": "Netwerk Interfaces",
   "settings.network.title_security": "Beveiliging",
   "settings.network.title_terminal": "Logging & Terminal",
+  "settings.network.webroot": "Webroot Path",
+  "settings.network.webroot_desc": "The path to the directory to serve as the webroot for the Homebridge service and UI.",
   "settings.reset_bridge.error": "Mislukt om bridge te resetten.",
   "settings.security.auth": "Authenticatie",
   "settings.security.auth_desc": "Of authenticatie voor de Homebridge UI met een gebruikersnaam en wachtwoord ingeschakeld moet worden.",

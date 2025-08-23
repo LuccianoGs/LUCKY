@@ -160,6 +160,7 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
         queryParams: {},
         replaceUrl: true,
         queryParamsHandling: '',
+        relativeTo: this.$route,
       })
     }
   }

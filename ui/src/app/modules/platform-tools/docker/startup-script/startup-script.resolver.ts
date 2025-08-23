@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core'
-import { Resolve, Router } from '@angular/router'
+import { ActivatedRoute, Resolve, Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
 import { firstValueFrom } from 'rxjs'
@@ -9,6 +9,7 @@ import { ApiService } from '@/app/core/api.service'
 @Injectable()
 export class StartupScriptResolver implements Resolve<any> {
   private $api = inject(ApiService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $toastr = inject(ToastrService)
   private $translate = inject(TranslateService)
@@ -19,7 +20,7 @@ export class StartupScriptResolver implements Resolve<any> {
     } catch (error) {
       console.error(error)
       this.$toastr.error(error.message, this.$translate.instant('toast.title_error'))
-      this.$router.navigate(['/'])
+      this.$router.navigate(['/'], { relativeTo: this.$route })
     }
   }
 }

@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common'
 import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { FitAddon } from '@xterm/addon-fit'
@@ -26,6 +26,7 @@ import { IoNamespace, WsService } from '@/app/core/ws.service'
 export class SwitchToScopedComponent implements OnInit, OnDestroy {
   private $activeModal = inject(NgbActiveModal)
   private $api = inject(ApiService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -113,7 +114,7 @@ export class SwitchToScopedComponent implements OnInit, OnDestroy {
             this.$api.put('/platform-tools/hb-service/set-full-service-restart-flag', {}).subscribe({
               next: () => {
                 this.$activeModal.close()
-                this.$router.navigate(['/restart'])
+                this.$router.navigate(['/restart'], { relativeTo: this.$route })
               },
               error: (error) => {
                 this.restarting = false

@@ -546,6 +546,8 @@
   "settings.network.title_network_interfaces": "Omrežni vmesniki",
   "settings.network.title_security": "Security",
   "settings.network.title_terminal": "Logging & Terminal",
+  "settings.network.webroot": "Webroot Path",
+  "settings.network.webroot_desc": "The path to the directory to serve as the webroot for the Homebridge service and UI.",
   "settings.reset_bridge.error": "Failed to reset bridge.",
   "settings.security.auth": "Authentication",
   "settings.security.auth_desc": "Whether to enable authentication for the Homebridge UI with a username and password.",

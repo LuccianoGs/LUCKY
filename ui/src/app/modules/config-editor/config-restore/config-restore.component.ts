@@ -1,7 +1,7 @@
 import { DatePipe, NgClass } from '@angular/common'
 import { Component, inject, Input, OnInit } from '@angular/core'
 import { ReactiveFormsModule } from '@angular/forms'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { saveAs } from 'file-saver'
@@ -25,6 +25,7 @@ import { ConfigRestoreBackup } from '@/app/modules/config-editor/config-editor.i
 export class ConfigRestoreComponent implements OnInit {
   private $activeModal = inject(NgbActiveModal)
   private $api = inject(ApiService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $toastr = inject(ToastrService)
   private $translate = inject(TranslateService)
@@ -113,7 +114,7 @@ export class ConfigRestoreComponent implements OnInit {
 
   public dismissModal() {
     if (this.fromSettings) {
-      this.$router.navigate(['/settings'])
+      this.$router.navigate(['/settings'], { relativeTo: this.$route })
     }
     this.$activeModal.dismiss('Dismiss')
   }

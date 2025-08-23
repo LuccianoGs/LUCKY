@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core'
-import { CanActivate, Router } from '@angular/router'
+import { ActivatedRoute, CanActivate, Router } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
 
 import { AuthService } from '@/app/core/auth/auth.service'
@@ -10,6 +10,7 @@ import { SettingsService } from '@/app/core/settings.service'
 })
 export class LoginGuard implements CanActivate {
   private $auth = inject(AuthService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
 
@@ -21,14 +22,14 @@ export class LoginGuard implements CanActivate {
 
     if (this.$settings.env.setupWizardComplete === false) {
       // Redirect to set up wizard page
-      this.$router.navigate(['/setup'])
+      this.$router.navigate(['/setup'], { relativeTo: this.$route })
       return false
     }
 
     // If using not using auth, or already logged in, redirect back to home screen
     if (this.$settings.formAuth === false || this.$auth.isLoggedIn()) {
       // Redirect to login page
-      this.$router.navigate(['/'])
+      this.$router.navigate(['/'], { relativeTo: this.$route })
       return false
     }
 

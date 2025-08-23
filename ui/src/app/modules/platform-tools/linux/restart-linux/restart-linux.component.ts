@@ -1,6 +1,6 @@
 /* global NodeJS */
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
 
@@ -16,6 +16,7 @@ import { IoNamespace, WsService } from '@/app/core/ws.service'
 })
 export class RestartLinuxComponent implements OnInit, OnDestroy {
   private $api = inject(ApiService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -65,7 +66,7 @@ export class RestartLinuxComponent implements OnInit, OnDestroy {
             this.$translate.instant('platform.linux.server_restarted'),
             this.$translate.instant('toast.title_success'),
           )
-          this.$router.navigate(['/'])
+          this.$router.navigate(['/'], { relativeTo: this.$route })
         }
       })
     }, 30000)

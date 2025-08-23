@@ -1,6 +1,6 @@
 import { NgClass, TitleCasePipe } from '@angular/common'
 import { Component, inject, OnInit } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
@@ -20,6 +20,7 @@ import { ApiService } from '@/app/core/api.service'
 export class ResetIndividualBridgesComponent implements OnInit {
   private $activeModal = inject(NgbActiveModal)
   private $api = inject(ApiService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $toastr = inject(ToastrService)
   private $translate = inject(TranslateService)
@@ -54,7 +55,10 @@ export class ResetIndividualBridgesComponent implements OnInit {
       next: () => {
         this.$toastr.success(this.$translate.instant('reset.bridge_ind.done'), this.$translate.instant('toast.title_success'))
         this.$activeModal.close()
-        this.$router.navigate(['/restart'], { queryParams: { restarting: true } })
+        this.$router.navigate(['/restart'], {
+          queryParams: { restarting: true },
+          relativeTo: this.$route,
+        })
       },
       error: (error) => {
         this.clicked = false

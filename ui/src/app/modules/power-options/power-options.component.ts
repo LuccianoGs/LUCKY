@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
@@ -19,6 +19,7 @@ import { SettingsService } from '@/app/core/settings.service'
 export class PowerOptionsComponent {
   private $api = inject(ApiService)
   private $modal = inject(NgbModal)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -28,13 +29,13 @@ export class PowerOptionsComponent {
   public runningInDocker = this.$settings.env.runningInDocker
 
   public restartHomebridge() {
-    this.$router.navigate(['/restart'])
+    this.$router.navigate(['/restart'], { relativeTo: this.$route })
   }
 
   public restartHomebridgeService() {
     this.$api.put('/platform-tools/hb-service/set-full-service-restart-flag', {}).subscribe({
       next: () => {
-        this.$router.navigate(['/restart'])
+        this.$router.navigate(['/restart'], { relativeTo: this.$route })
       },
       error: (error) => {
         console.error(error)
@@ -44,7 +45,7 @@ export class PowerOptionsComponent {
   }
 
   public restartServer() {
-    this.$router.navigate(['/platform-tools/linux/restart-server'])
+    this.$router.navigate(['/platform-tools/linux/restart-server'], { relativeTo: this.$route })
   }
 
   public shutdownServer() {
@@ -60,12 +61,12 @@ export class PowerOptionsComponent {
 
     ref.result
       .then(() => {
-        this.$router.navigate(['/platform-tools/linux/shutdown-server'])
+        this.$router.navigate(['/platform-tools/linux/shutdown-server'], { relativeTo: this.$route })
       })
       .catch(() => { /* do nothing */ })
   }
 
   public dockerRestartContainer() {
-    this.$router.navigate(['/platform-tools/docker/restart-container'])
+    this.$router.navigate(['/platform-tools/docker/restart-container'], { relativeTo: this.$route })
   }
 }
