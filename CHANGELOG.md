@@ -10,6 +10,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - updates to the `ja.json` language file (#2570) (@FreeWiFi7749)
 - refreshed icons: heater, cooler, de/humidifier + thermostat
 - put services types into translatable strings
+- added config option to configure a webroot for the ui
 
 ### Other Changes
 
