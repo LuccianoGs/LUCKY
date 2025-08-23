@@ -3,7 +3,7 @@ import type { Pairing } from '@/app/modules/settings/settings.interfaces'
 import { NgClass } from '@angular/common'
 import { Component, inject, Input, OnInit } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
@@ -23,6 +23,7 @@ import { ApiService } from '@/app/core/api.service'
 export class RemoveIndividualAccessoriesComponent implements OnInit {
   private $activeModal = inject(NgbActiveModal)
   private $api = inject(ApiService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $toastr = inject(ToastrService)
   private $translate = inject(TranslateService)
@@ -69,7 +70,10 @@ export class RemoveIndividualAccessoriesComponent implements OnInit {
       next: () => {
         this.$toastr.success(this.$translate.instant('reset.accessory_ind.done'), this.$translate.instant('toast.title_success'))
         this.$activeModal.close()
-        this.$router.navigate(['/restart'], { queryParams: { restarting: true } })
+        this.$router.navigate(['/restart'], {
+          queryParams: { restarting: true },
+          relativeTo: this.$route,
+        })
       },
       error: (error) => {
         this.clicked = false

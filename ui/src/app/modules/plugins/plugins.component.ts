@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common'
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { NavigationEnd, Router } from '@angular/router'
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router'
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
@@ -39,6 +39,7 @@ export class PluginsComponent implements OnInit, OnDestroy {
   private $auth = inject(AuthService)
   private $modal = inject(NgbModal)
   private $plugin = inject(ManagePluginsService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -104,6 +105,7 @@ export class PluginsComponent implements OnInit, OnDestroy {
           queryParams: {},
           replaceUrl: true,
           queryParamsHandling: '',
+          relativeTo: this.$route,
         })
       }
     })

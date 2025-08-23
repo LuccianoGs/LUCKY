@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core'
-import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot } from '@angular/router'
+import { ActivatedRoute, ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
 
 import { AuthHelperService } from '@/app/core/auth/auth-helper.service'
@@ -12,6 +12,7 @@ import { SettingsService } from '@/app/core/settings.service'
 export class AuthGuard implements CanActivate {
   private $auth = inject(AuthService)
   private $authHelper = inject(AuthHelperService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
 
@@ -34,7 +35,7 @@ export class AuthGuard implements CanActivate {
 
     // Not authenticated - redirect to login
     window.sessionStorage.setItem('target_route', state.url)
-    await this.$router.navigate(['/login'])
+    await this.$router.navigate(['/login'], { relativeTo: this.$route })
     return false
   }
 }

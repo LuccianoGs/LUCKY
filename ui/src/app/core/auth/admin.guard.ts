@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core'
-import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot } from '@angular/router'
+import { ActivatedRoute, ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
 import { firstValueFrom } from 'rxjs'
@@ -14,6 +14,7 @@ import { SettingsService } from '@/app/core/settings.service'
 export class AdminGuard implements CanActivate {
   private $auth = inject(AuthService)
   private $authHelper = inject(AuthHelperService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $translate = inject(TranslateService)
@@ -35,7 +36,7 @@ export class AdminGuard implements CanActivate {
     if (!await this.$authHelper.isAuthenticated()) {
       // Not authenticated - redirect to login
       window.sessionStorage.setItem('target_route', state.url)
-      await this.$router.navigate(['/login'])
+      await this.$router.navigate(['login'], { relativeTo: this.$route })
       return false
     }
 
@@ -49,7 +50,7 @@ export class AdminGuard implements CanActivate {
       this.$translate.instant('toast.no_auth'),
       this.$translate.instant('toast.title_error'),
     )
-    await this.$router.navigate(['/'])
+    await this.$router.navigate(['/'], { relativeTo: this.$route })
     return false
   }
 }

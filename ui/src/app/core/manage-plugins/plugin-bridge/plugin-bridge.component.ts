@@ -3,7 +3,7 @@ import type { DeviceInfo, PluginSchema } from '@/app/core/manage-plugins/manage-
 import { NgClass } from '@angular/common'
 import { Component, inject, Input, OnInit } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal, NgbAlert, NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
@@ -33,6 +33,7 @@ export class PluginBridgeComponent implements OnInit {
   private $api = inject(ApiService)
   private $modal = inject(NgbModal)
   private $plugin = inject(ManagePluginsService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -302,7 +303,7 @@ export class PluginBridgeComponent implements OnInit {
   }
 
   public openFullConfigEditor() {
-    this.$router.navigate(['/config'])
+    this.$router.navigate(['/config'], { relativeTo: this.$route })
     this.$activeModal.close()
   }
 

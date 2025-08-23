@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe } from '@ngx-translate/core'
 
@@ -10,10 +10,11 @@ import { TranslatePipe } from '@ngx-translate/core'
 })
 export class RestartHomebridgeComponent {
   private $activeModal = inject(NgbActiveModal)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
 
   public onRestartHomebridgeClick() {
-    this.$router.navigate(['/restart'])
+    this.$router.navigate(['/restart'], { relativeTo: this.$route })
     this.$activeModal.close()
   }
 

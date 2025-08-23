@@ -4,7 +4,7 @@ import { animate, style, transition, trigger } from '@angular/animations'
 import { NgClass, TitleCasePipe } from '@angular/common'
 import { Component, inject, OnInit } from '@angular/core'
 import { FormControl, FormsModule, ReactiveFormsModule, UntypedFormControl } from '@angular/forms'
-import { Router, RouterLink } from '@angular/router'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { ToastrService } from 'ngx-toastr'
@@ -55,6 +55,7 @@ export class SettingsComponent implements OnInit {
   private $api = inject(ApiService)
   private $modal = inject(NgbModal)
   private $notification = inject(NotificationService)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $terminal = inject(TerminalService)
@@ -158,6 +159,9 @@ export class SettingsComponent implements OnInit {
 
   public uiHostIsSaving = false
   public uiHostFormControl = new FormControl('')
+
+  public uiWebrootIsSaving = false
+  public uiWebrootFormControl = new FormControl('')
 
   public uiProxyHostIsSaving = false
   public uiProxyHostFormControl = new FormControl('')
@@ -310,6 +314,11 @@ export class SettingsComponent implements OnInit {
       .pipe(debounceTime(1500))
       .subscribe((value: string) => this.uiHostSave(value))
 
+    this.uiWebrootFormControl.patchValue(this.$settings.webroot || '')
+    this.uiWebrootFormControl.valueChanges
+      .pipe(debounceTime(1500))
+      .subscribe((value: string) => this.uiWebrootSave(value))
+
     this.uiProxyHostFormControl.patchValue(this.$settings.proxyHost || '')
     this.uiProxyHostFormControl.valueChanges
       .pipe(debounceTime(1500))
@@ -357,7 +366,10 @@ export class SettingsComponent implements OnInit {
 
   public openConfigBackup() {
     // go to /config?action=restore
-    this.$router.navigate(['/config'], { queryParams: { action: 'restore' } })
+    this.$router.navigate(['/config'], {
+      queryParams: { action: 'restore' },
+      relativeTo: this.$route,
+    })
   }
 
   public openWallpaperModal() {
@@ -1142,6 +1154,36 @@ export class SettingsComponent implements OnInit {
     }
   }
 
+  private async uiWebrootSave(value: string) {
+    try {
+      this.uiWebrootIsSaving = true
+
+      // Ensure webroot starts with / and doesn't end with /
+      if (value && value !== '/') {
+        if (!value.startsWith('/')) {
+          value = `/${value}`
+        }
+        if (value.endsWith('/')) {
+          value = value.slice(0, -1)
+        }
+      } else {
+        value = ''
+      }
+
+      this.$settings.setItem('webroot', value)
+      await this.saveUiSettingChange('webroot', value)
+      this.uiWebrootFormControl.patchValue(value, { emitEvent: false })
+      setTimeout(() => {
+        this.uiWebrootIsSaving = false
+        this.showRestartToast()
+      }, 1000)
+    } catch (error) {
+      console.error(error)
+      this.$toastr.error(error.message, this.$translate.instant('toast.title_error'))
+      this.uiWebrootIsSaving = false
+    }
+  }
+
   private async uiProxyHostSave(value: string) {
     try {
       this.uiProxyHostIsSaving = true
@@ -1321,7 +1363,7 @@ export class SettingsComponent implements OnInit {
 
       if (ref && ref.onTap) {
         ref.onTap.subscribe(() => {
-          this.$router.navigate(['/restart'])
+          this.$router.navigate(['/restart'], { relativeTo: this.$route })
         })
       }
     }

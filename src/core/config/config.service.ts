@@ -85,6 +85,7 @@ export class ConfigService {
     name: string
     port: number
     host?: '::' | '0.0.0.0' | string
+    webroot?: string
     proxyHost?: string
     auth: 'form' | 'none'
     theme: string
@@ -276,6 +277,7 @@ export class ConfigService {
       menuMode: this.ui.menuMode || 'default',
       wallpaper: this.ui.wallpaper,
       host: this.ui.host || '',
+      webroot: this.ui.webroot || '',
       proxyHost: this.ui.proxyHost || '',
       homebridgePackagePath: this.ui.homebridgePackagePath,
       disableServerMetricsMonitoring: this.ui.disableServerMetricsMonitoring,
