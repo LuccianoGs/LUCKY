@@ -26,6 +26,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - page loading spinner should not block access to menus
 - improvements to frontend route auth, guards and auth services
 - fix link to swagger docs in development mode
+- fix host and reverse proxy host settings not showing current value
 
 ### Other Changes
 
