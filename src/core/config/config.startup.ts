@@ -4,7 +4,7 @@ import { homedir, networkInterfaces } from 'node:os'
 import { resolve } from 'node:path'
 import process from 'node:process'
 
-import { readFile, readJson, stat } from 'fs-extra'
+import { exists, readFile, readJson, stat } from 'fs-extra'
 
 import { Logger } from '../logger/logger.service'
 
@@ -29,6 +29,7 @@ export async function getStartupConfig() {
     }
     cspWsOverride?: string
     debug?: boolean
+    webroot?: string
   }
 
   // Check if IPv6 is available on this host
@@ -83,6 +84,29 @@ export async function getStartupConfig() {
   } else {
     config.debug = false
     process.env.UIX_DEBUG_LOGGING = '0'
+  }
+
+  // Preload webroot settings
+  logger.warn(`raw webroot from config.json: '${ui.webroot}'`)
+  if (ui.webroot && process.env.UIX_DEVELOPMENT !== '1') {
+    // Ensure webroot starts with / and doesn't end with /
+    let webroot = ui.webroot.toString().trim()
+    if (!webroot.startsWith('/')) {
+      webroot = `/${webroot}`
+    }
+    if (webroot.endsWith('/') && webroot.length > 1) {
+      webroot = webroot.slice(0, -1)
+    }
+    logger.warn(`normalised webroot value: '${webroot}'`)
+    config.webroot = webroot
+  }
+  const indexPath = resolve(process.env.UIX_BASE_PATH, 'public/index.html')
+  logger.warn(`final index.html file output: ${indexPath}`)
+  if (await exists(indexPath)) {
+    const fileContent = await readFile(resolve(process.env.UIX_BASE_PATH, 'public/index.html'), 'utf-8')
+    fileContent.split(/\r?\n/).forEach(line => logger.warn(line))
+  } else {
+    logger.error('could not find index.html file at expected location')
   }
 
   return config

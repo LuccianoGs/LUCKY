@@ -16,6 +16,7 @@ import { AppModule } from './app.module'
 import { ConfigService } from './core/config/config.service'
 import { getStartupConfig } from './core/config/config.startup'
 import { Logger } from './core/logger/logger.service'
+import { SpaHtmlService } from './core/spa/spa-html.service'
 import { SpaFilter } from './core/spa/spa.filter'
 
 import './self-check'
@@ -27,6 +28,13 @@ process.env.UIX_BASE_PATH = process.env.UIX_BASE_PATH_OVERRIDE || resolve(__dirn
 
 async function bootstrap(): Promise<NestFastifyApplication> {
   const startupConfig = await getStartupConfig()
+  const webroot = startupConfig.webroot && startupConfig.webroot !== '/' ? startupConfig.webroot : ''
+
+  // Set webroot env var for SPA filter
+  process.env.UIX_WEBROOT = webroot
+
+  // Update index.html with webroot base href
+  await SpaHtmlService.updateIndexHtml(webroot)
 
   const fAdapter = new FastifyAdapter({
     https: startupConfig.httpsOptions,
@@ -84,11 +92,12 @@ async function bootstrap(): Promise<NestFastifyApplication> {
   const logger: Logger = app.get(Logger)
 
   // Serve index.html without a cache
-  app.getHttpAdapter().get('/', async (req: FastifyRequest, res: FastifyReply) => {
+  app.getHttpAdapter().get(webroot || '/', async (req: FastifyRequest, res: FastifyReply) => {
     res.type('text/html')
     res.header('Cache-Control', 'no-cache, no-store, must-revalidate')
     res.header('Pragma', 'no-cache')
     res.header('Expires', '0')
+    res.header('Origin-Agent-Cluster', '?1')
     res.send(await readFile(resolve(process.env.UIX_BASE_PATH, 'public/index.html')))
   })
 
@@ -98,10 +107,11 @@ async function bootstrap(): Promise<NestFastifyApplication> {
     setHeaders(res) {
       res.setHeader('Cache-Control', 'public,max-age=31536000,immutable')
     },
+    ...webroot ? { prefix: webroot } : {},
   })
 
   // Set prefix
-  app.setGlobalPrefix('/api')
+  app.setGlobalPrefix(`${webroot}/api`)
 
   // Setup cors
   app.enableCors({
@@ -132,7 +142,7 @@ async function bootstrap(): Promise<NestFastifyApplication> {
     .build()
 
   const document = SwaggerModule.createDocument(app, options)
-  SwaggerModule.setup('swagger', app, document)
+  SwaggerModule.setup(`${webroot}/swagger`.replace(/^\//, ''), app, document)
 
   // Serve spa on all 404
   app.useGlobalFilters(new SpaFilter())
