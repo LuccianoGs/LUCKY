@@ -27,6 +27,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - improvements to frontend route auth, guards and auth services
 - fix link to swagger docs in development mode
 - fix host and reverse proxy host settings not showing current value
+- added config option to configure a webroot to access the UI from
 
 ### Other Changes
 
