@@ -8,12 +8,30 @@ import { readFileSync } from 'fs-extra'
 
 @Catch(NotFoundException)
 export class SpaFilter implements ExceptionFilter {
+  private webroot: string
+
+  constructor() {
+    this.webroot = process.env.UIX_WEBROOT || ''
+  }
+
   catch(_exception: HttpException, host: ArgumentsHost) {
     const ctx = host.switchToHttp()
     const req = ctx.getRequest()
     const res = ctx.getResponse()
 
-    if (req.url.startsWith('/api/') || req.url.startsWith('/socket.io') || req.url.startsWith('/assets')) {
+    // Check if request is for API, socket.io, assets, or static files (adjusted for webroot)
+    const urlWithoutWebroot = this.webroot ? req.url.replace(new RegExp(`^${this.webroot}`), '') : req.url
+
+    if (urlWithoutWebroot.startsWith('/api/')
+      || urlWithoutWebroot.startsWith('/socket.io')
+      || urlWithoutWebroot.startsWith('/assets')
+      || urlWithoutWebroot.startsWith('/swagger')
+      || urlWithoutWebroot.match(/\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|webmanifest)$/)) {
+      return res.code(404).send('Not Found')
+    }
+
+    // Only serve SPA for requests that start with webroot (or all requests if no webroot)
+    if (this.webroot && !req.url.startsWith(this.webroot)) {
       return res.code(404).send('Not Found')
     }
 
@@ -22,6 +40,7 @@ export class SpaFilter implements ExceptionFilter {
     res.header('Cache-Control', 'no-cache, no-store, must-revalidate')
     res.header('Pragma', 'no-cache')
     res.header('Expires', '0')
+    res.header('Origin-Agent-Cluster', '?1')
     res.send(file)
   }
 }
