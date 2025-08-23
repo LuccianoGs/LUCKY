@@ -546,6 +546,8 @@
   "settings.network.title_network_interfaces": "Interfejsy sieciowe",
   "settings.network.title_security": "Bezpieczeństwo",
   "settings.network.title_terminal": "Log & Terminal",
+  "settings.network.webroot": "Webroot Path",
+  "settings.network.webroot_desc": "The path to the directory to serve as the webroot for the Homebridge service and UI.",
   "settings.reset_bridge.error": "Nie udało się zresetować mostu.",
   "settings.security.auth": "Uwierzytelnianie",
   "settings.security.auth_desc": "Uwierzytelnianie dla interfejsu Homebridge za pomocą nazwy użytkownika i hasła.",

@@ -49,8 +49,8 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
   private $md = inject(MobileDetectService)
   private $modal = inject(NgbModal)
   private $monacoEditor = inject(MonacoEditorService)
-  private $route = inject(ActivatedRoute)
   private $renderer = inject(Renderer2)
+  private $route = inject(ActivatedRoute)
   private $router = inject(Router)
   private $settings = inject(SettingsService)
   private $toastr = inject(ToastrService)
@@ -156,7 +156,7 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
       }
 
       // Clear the query parameters so that we don't keep showing the same action
-      this.$router.navigate([], {
+      void this.$router.navigate([], {
         queryParams: {},
         replaceUrl: true,
         queryParamsHandling: '',

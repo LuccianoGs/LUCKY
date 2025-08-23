@@ -41,9 +41,11 @@ export class RestartComponent implements OnInit, OnDestroy {
       this.$settings.getAppSettings().catch(() => { /* do nothing */ })
     })
 
-    // Some actions like accessory cache removal have already started the restart process
-    // So don't bother restarting the server again when not needed
-    const restarting = this.$router.parseUrl(this.$router.url).queryParams.restarting
+    // Some custom flow can be run via the use of query params
+    const queryParams = this.$router.parseUrl(this.$router.url).queryParams
+
+    // (1) Actions like accessory cache removal have already started the restart process, so we don't need to do it again
+    const restarting = queryParams.restarting === 'true'
 
     if (restarting) {
       this.uiOnline = true
@@ -67,7 +69,12 @@ export class RestartComponent implements OnInit, OnDestroy {
   }
 
   public viewLogs() {
-    this.$router.navigate(['/logs'])
+    // Check if webroot has changed during restart
+    if (this.$settings.webroot !== this.$settings.originalWebroot) {
+      void this.$router.navigate(!this.$settings.webroot || this.$settings.webroot === '/' ? ['/logs'] : [`${this.$settings.webroot}/logs`], { replaceUrl: true })
+    } else {
+      void this.$router.navigate(['/logs'])
+    }
   }
 
   public ngOnDestroy() {
@@ -84,7 +91,13 @@ export class RestartComponent implements OnInit, OnDestroy {
         this.uiOnline = true
         if (data.status === 'up' || data.status === 'pending') {
           this.$toastr.success(this.$translate.instant('restart.toast_server_restarted'), this.$translate.instant('toast.title_success'))
-          this.$router.navigate(['/'])
+
+          // Check if webroot has changed during restart
+          if (this.$settings.webroot !== this.$settings.originalWebroot) {
+            void this.$router.navigate(!this.$settings.webroot || this.$settings.webroot === '/' ? ['/'] : [`${this.$settings.webroot}/`], { replaceUrl: true })
+          } else {
+            void this.$router.navigate(['/'])
+          }
         }
       })
     }, 7000)

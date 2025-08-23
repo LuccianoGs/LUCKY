@@ -60,6 +60,7 @@ export interface AppSettingsInterface {
   env: EnvInterface
   formAuth: boolean
   host?: string
+  webroot?: string
   proxyHost?: string
   sessionTimeout: number
   theme: string
