@@ -25,6 +25,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
   - a new button allows switching between the inline view and the **existing side-by-side view**
 - page loading spinner should not block access to menus
 - improvements to frontend route auth, guards and auth services
+- fix link to swagger docs in development mode
 
 ### Other Changes
 
