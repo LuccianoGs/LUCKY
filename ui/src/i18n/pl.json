@@ -255,7 +255,7 @@
   "form.select.auto": "Automatycznie (użyj ustawień przeglądarki)",
   "login.invalid_code": "Wprowadzony kod jest nieprawidłowy lub wygasł.",
   "login.invalid_credentials": "Nieprawidłowa nazwa lub hasło użytkownika",
-  "login.invalid_credentials_2": "Aby zresetować dane uwierzytelniające lub kod 2fa, usuń plik <code>auth.json</code> w katalogu pamięci Homebridge, uruchom ponownie Homebridge, a następnie zaloguj się za pomocą <code>admin</code> / <code>admin</code>.",
+  "login.invalid_credentials_2": "To reset your credentials or 2fa code, delete the <code>auth.json</code> file in your Homebridge storage directory, then restart Homebridge. Refresh this page to access the Homebridge UI setup where you can create a new admin account. Your Homebridge settings will not be affected.",
   "login.invalid_password": "Błędne hasło",
   "login.label_2fa_code": "Kod uwierzytelniania 2FA",
   "logs.download.error": "Nie udało się pobrać pliku logu.",
