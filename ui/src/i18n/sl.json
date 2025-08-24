@@ -255,7 +255,7 @@
   "form.select.auto": "Automatic (Use Browser Settings)",
   "login.invalid_code": "The code entered is incorrect or has expired",
   "login.invalid_credentials": "Neveljavno uporabniško ime in geslo",
-  "login.invalid_credentials_2": "To reset your credentials or 2fa code, delete the <code>auth.json</code> file in your Homebridge storage directory, restart Homebridge, then login with <code>admin</code> / <code>admin</code>.",
+  "login.invalid_credentials_2": "To reset your credentials or 2fa code, delete the <code>auth.json</code> file in your Homebridge storage directory, then restart Homebridge. Refresh this page to access the Homebridge UI setup where you can create a new admin account. Your Homebridge settings will not be affected.",
   "login.invalid_password": "Invalid Password",
   "login.label_2fa_code": "Dvofaktorska koda za preverjanje pristnosti",
   "logs.download.error": "Failed to download log file.",
