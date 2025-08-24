@@ -31,6 +31,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - prevent url-based settings from being changed from a pwa
 - fix instructions on login page for recovering admin account
 - show system info table rows when data is ready per row
+- allow show/hide widgets and widget config on mobile
 
 ### Other Changes
 
