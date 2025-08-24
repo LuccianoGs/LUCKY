@@ -29,6 +29,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - fix host and reverse proxy host settings not showing current value
 - added initial implementation for using a webroot
 - prevent url-based settings from being changed from a pwa
+- fix instructions on login page for recovering admin account
 
 ### Other Changes
 
