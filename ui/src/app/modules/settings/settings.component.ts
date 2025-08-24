@@ -7,6 +7,7 @@ import { FormControl, FormsModule, ReactiveFormsModule, UntypedFormControl } fro
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { isStandalonePWA } from 'is-standalone-pwa'
 import { ToastrService } from 'ngx-toastr'
 import { firstValueFrom } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
@@ -85,6 +86,7 @@ export class SettingsComponent implements OnInit {
   public runningOnRaspberryPi = this.$settings.env.runningOnRaspberryPi
   public platform = this.$settings.env.platform
   public enableTerminalAccess = this.$settings.env.enableTerminalAccess
+  public isPwa = Boolean(isStandalonePWA())
 
   public hbNameIsInvalid = false
   public hbNameIsSaving = false
@@ -212,6 +214,20 @@ export class SettingsComponent implements OnInit {
 
     await this.initNetworkingOptions()
     await this.initStartupSettings()
+
+    // Disable some settings that can modify the URL from being changed from a PWA
+    // This is to stop users from getting stuck if they change the webroot or port
+    if (this.isPwa) {
+      this.uiPortFormControl.disable()
+      this.uiHostFormControl.disable()
+      this.uiWebrootFormControl.disable()
+      this.uiProxyHostFormControl.disable()
+      this.uiSslTypeFormControl.disable()
+      this.uiSslKeyFormControl.disable()
+      this.uiSslCertFormControl.disable()
+      this.uiSslPfxFormControl.disable()
+      this.uiSslPassphraseFormControl.disable()
+    }
 
     this.hbNameFormControl.patchValue(this.$settings.env.homebridgeInstanceName)
     this.hbNameFormControl.valueChanges
