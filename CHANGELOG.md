@@ -32,6 +32,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - fix instructions on login page for recovering admin account
 - show system info table rows when data is ready per row
 - allow show/hide widgets and widget config on mobile
+- improvements to schema and translations in config editor
 
 ### Other Changes
 
