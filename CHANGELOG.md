@@ -34,6 +34,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - allow show/hide widgets and widget config on mobile
 - improvements to schema and translations in config editor
 - add schema info and validation to manual plugin config editor
+- show plugin schema header and footer in plugin json editor
 
 ### Other Changes
 
