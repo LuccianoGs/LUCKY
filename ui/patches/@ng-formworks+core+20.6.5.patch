@@ -1,5 +1,5 @@
 diff --git a/node_modules/@ng-formworks/core/fesm2022/ng-formworks-core.mjs b/node_modules/@ng-formworks/core/fesm2022/ng-formworks-core.mjs
-index c7da989..2270262 100644
+index 70a72ec..a91b419 100644
 --- a/node_modules/@ng-formworks/core/fesm2022/ng-formworks-core.mjs
 +++ b/node_modules/@ng-formworks/core/fesm2022/ng-formworks-core.mjs
 @@ -22,6 +22,7 @@ import uniqueId from 'lodash/uniqueId';
@@ -10,7 +10,7 @@ index c7da989..2270262 100644
  
  class Framework {
      constructor() {
-@@ -7055,7 +7056,7 @@ class JsonSchemaFormService {
+@@ -7062,7 +7063,7 @@ class JsonSchemaFormService {
              //validateFormats:false,
              strict: false
          };
@@ -19,7 +19,7 @@ index c7da989..2270262 100644
          //Being replaced by getAjvValidator()
          this.validateFormData = null; // Compiled AJV function to validate active form's schema
          this.formValues = {}; // Internal form data (may not have correct types)
-@@ -7422,6 +7423,9 @@ class JsonSchemaFormService {
+@@ -7429,6 +7430,9 @@ class JsonSchemaFormService {
              }
          };
          const parentNode = parentCtxAsSignals.layoutNode();
@@ -29,7 +29,7 @@ index c7da989..2270262 100644
          const parentValues = this.getFormControlValue(parentCtxAsSignals);
          const isArrayItem = (parentNode.type || '').slice(-5) === 'array' && isArray(parentValues);
          const text = JsonPointer.getFirst(isArrayItem && childNode.type !== '$ref'
-@@ -8089,7 +8093,7 @@ class CheckboxComponent {
+@@ -8096,7 +8100,7 @@ class CheckboxComponent {
      static { this.ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.1.0", version: "20.1.6", type: CheckboxComponent, isStandalone: false, selector: "checkbox-widget", inputs: { layoutNode: { classPropertyName: "layoutNode", publicName: "layoutNode", isSignal: true, isRequired: false, transformFunction: null }, layoutIndex: { classPropertyName: "layoutIndex", publicName: "layoutIndex", isSignal: true, isRequired: false, transformFunction: null }, dataIndex: { classPropertyName: "dataIndex", publicName: "dataIndex", isSignal: true, isRequired: false, transformFunction: null } }, ngImport: i0, template: `
      <label
        [attr.for]="'control' + layoutNode()?._id"
@@ -38,7 +38,7 @@ index c7da989..2270262 100644
        <input *ngIf="boundControl"
          [formControl]="formControl"
          [attr.aria-describedby]="'control' + layoutNode()?._id + 'Status'"
-@@ -8116,6 +8120,7 @@ class CheckboxComponent {
+@@ -8123,6 +8127,7 @@ class CheckboxComponent {
        <span *ngIf="options?.title"
          [style.display]="options?.notitle ? 'none' : ''"
          [innerHTML]="options?.title"></span>
@@ -46,7 +46,7 @@ index c7da989..2270262 100644
      </label>`, isInline: true, dependencies: [{ kind: "directive", type: i1.NgIf, selector: "[ngIf]", inputs: ["ngIf", "ngIfThen", "ngIfElse"] }, { kind: "directive", type: i2.CheckboxControlValueAccessor, selector: "input[type=checkbox][formControlName],input[type=checkbox][formControl],input[type=checkbox][ngModel]" }, { kind: "directive", type: i2.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i2.FormControlDirective, selector: "[formControl]", inputs: ["formControl", "disabled", "ngModel"], outputs: ["ngModelChange"], exportAs: ["ngForm"] }] }); }
  }
  i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImport: i0, type: CheckboxComponent, decorators: [{
-@@ -8126,7 +8131,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -8133,7 +8138,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
                      template: `
      <label
        [attr.for]="'control' + layoutNode()?._id"
@@ -55,7 +55,7 @@ index c7da989..2270262 100644
        <input *ngIf="boundControl"
          [formControl]="formControl"
          [attr.aria-describedby]="'control' + layoutNode()?._id + 'Status'"
-@@ -8153,6 +8158,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -8160,6 +8165,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
        <span *ngIf="options?.title"
          [style.display]="options?.notitle ? 'none' : ''"
          [innerHTML]="options?.title"></span>
@@ -63,7 +63,7 @@ index c7da989..2270262 100644
      </label>`,
                      standalone: false
                  }]
-@@ -8208,9 +8214,9 @@ class CheckboxesComponent {
+@@ -8215,9 +8221,9 @@ class CheckboxesComponent {
      <div *ngIf="layoutOrientation === 'horizontal'" [class]="options?.htmlClass || ''">
        <label *ngFor="let checkboxItem of checkboxList"
          [attr.for]="'control' + layoutNode()?._id + '/' + checkboxItem.value"
@@ -75,7 +75,7 @@ index c7da989..2270262 100644
          <input type="checkbox"
            [attr.required]="options?.required"
            [checked]="checkboxItem.checked"
-@@ -8222,6 +8228,7 @@ class CheckboxesComponent {
+@@ -8229,6 +8235,7 @@ class CheckboxesComponent {
            [value]="checkboxItem.value"
            (change)="updateValue($event)">
          <span [innerHTML]="checkboxItem.name"></span>
@@ -83,7 +83,7 @@ index c7da989..2270262 100644
        </label>
      </div>
  
-@@ -8230,20 +8237,21 @@ class CheckboxesComponent {
+@@ -8237,20 +8244,21 @@ class CheckboxesComponent {
        <div *ngFor="let checkboxItem of checkboxList" [class]="options?.htmlClass || ''">
          <label
            [attr.for]="'control' + layoutNode()?._id + '/' + checkboxItem.value"
@@ -108,7 +108,7 @@ index c7da989..2270262 100644
          </label>
        </div>
      </div>`, isInline: true, dependencies: [{ kind: "directive", type: i1.NgForOf, selector: "[ngFor][ngForOf]", inputs: ["ngForOf", "ngForTrackBy", "ngForTemplate"] }, { kind: "directive", type: i1.NgIf, selector: "[ngIf]", inputs: ["ngIf", "ngIfThen", "ngIfElse"] }] }); }
-@@ -8263,9 +8271,9 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -8270,9 +8278,9 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
      <div *ngIf="layoutOrientation === 'horizontal'" [class]="options?.htmlClass || ''">
        <label *ngFor="let checkboxItem of checkboxList"
          [attr.for]="'control' + layoutNode()?._id + '/' + checkboxItem.value"
@@ -120,7 +120,7 @@ index c7da989..2270262 100644
          <input type="checkbox"
            [attr.required]="options?.required"
            [checked]="checkboxItem.checked"
-@@ -8277,6 +8285,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -8284,6 +8292,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
            [value]="checkboxItem.value"
            (change)="updateValue($event)">
          <span [innerHTML]="checkboxItem.name"></span>
@@ -128,7 +128,7 @@ index c7da989..2270262 100644
        </label>
      </div>
  
-@@ -8285,20 +8294,21 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -8292,20 +8301,21 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
        <div *ngFor="let checkboxItem of checkboxList" [class]="options?.htmlClass || ''">
          <label
            [attr.for]="'control' + layoutNode()?._id + '/' + checkboxItem.value"
@@ -153,7 +153,7 @@ index c7da989..2270262 100644
          </label>
        </div>
      </div>`,
-@@ -9049,7 +9059,7 @@ class RadiosComponent {
+@@ -9056,7 +9066,7 @@ class RadiosComponent {
          [class]="(options?.itemLabelHtmlClass || '') +
            ((controlValue + '' === radioItem?.value + '') ?
            (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
@@ -162,7 +162,7 @@ index c7da989..2270262 100644
          <input type="radio"
            [attr.aria-describedby]="'control' + layoutNode()?._id + 'Status'"
            [attr.readonly]="options?.readonly ? 'readonly' : null"
-@@ -9074,7 +9084,7 @@ class RadiosComponent {
+@@ -9081,7 +9091,7 @@ class RadiosComponent {
            [class]="(options?.itemLabelHtmlClass || '') +
              ((controlValue + '' === radioItem?.value + '') ?
              (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
@@ -171,7 +171,7 @@ index c7da989..2270262 100644
            <input type="radio"
              [attr.aria-describedby]="'control' + layoutNode()?._id + 'Status'"
              [attr.readonly]="options?.readonly ? 'readonly' : null"
-@@ -9111,7 +9121,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -9118,7 +9128,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
          [class]="(options?.itemLabelHtmlClass || '') +
            ((controlValue + '' === radioItem?.value + '') ?
            (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
@@ -180,7 +180,7 @@ index c7da989..2270262 100644
          <input type="radio"
            [attr.aria-describedby]="'control' + layoutNode()?._id + 'Status'"
            [attr.readonly]="options?.readonly ? 'readonly' : null"
-@@ -9136,7 +9146,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -9143,7 +9153,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
            [class]="(options?.itemLabelHtmlClass || '') +
              ((controlValue + '' === radioItem?.value + '') ?
              (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
@@ -189,7 +189,7 @@ index c7da989..2270262 100644
            <input type="radio"
              [attr.aria-describedby]="'control' + layoutNode()?._id + 'Status'"
              [attr.readonly]="options?.readonly ? 'readonly' : null"
-@@ -9617,7 +9627,7 @@ class SectionComponent {
+@@ -9624,7 +9634,7 @@ class SectionComponent {
          [class]="options?.labelHelpBlockClass || ''"
          [innerHTML]="options?.description"></p>
        </div>
@@ -198,7 +198,7 @@ index c7da989..2270262 100644
  }
  i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImport: i0, type: SectionComponent, decorators: [{
              type: Component,
-@@ -9682,7 +9692,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
+@@ -9689,7 +9699,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "20.1.6", ngImpor
          [class]="options?.labelHelpBlockClass || ''"
          [innerHTML]="options?.description"></p>
        </div>
@@ -207,7 +207,7 @@ index c7da989..2270262 100644
          }] });
  
  class SelectComponent {
-@@ -10041,6 +10051,16 @@ class TextareaComponent {
+@@ -10048,6 +10058,16 @@ class TextareaComponent {
      ngOnInit() {
          this.options = this.layoutNode().options || {};
          this.jsf.initializeControl(this);
