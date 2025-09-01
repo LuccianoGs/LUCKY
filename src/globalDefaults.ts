@@ -9,6 +9,15 @@ globalThis.backup = {
   maxBackupFileSizeText: '10MB',
 }
 
+globalThis.matter = {
+  defaultConfig: {
+    deviceName: 'Homebridge Matter Bridge',
+    port: 5540,
+    vendorId: 65521,
+    productId: 32769,
+  },
+}
+
 globalThis.terminal = {
   // Default buffer size for terminal output in bytes
   bufferSize: 50000,

@@ -53,6 +53,12 @@ export interface HomebridgeConfig {
     model?: string
     firmwareRevision?: string
   }
+  matter?: {
+    deviceName?: string
+    port?: number
+    vendorId?: number
+    productId?: number
+  }
   mdns?: {
     interface?: string | string[]
     legacyAdvertiser?: boolean

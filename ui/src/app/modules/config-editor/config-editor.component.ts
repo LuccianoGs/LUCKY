@@ -557,6 +557,50 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
                 },
                 default: { name: 'Homebridge', username: '0E:89:49:64:91:86', port: 51173, pin: '6302-7655' },
               },
+              matter: {
+                type: 'object',
+                title: this.$translate.instant('settings.matter.title'),
+                description: this.$translate.instant('settings.matter.enabled_desc'),
+                properties: {
+                  deviceName: {
+                    type: 'string',
+                    title: this.$translate.instant('settings.matter.device_name'),
+                    description: this.$translate.instant('settings.matter.device_name_desc', {
+                      default: globalThis.matter.defaultConfig.deviceName,
+                    }),
+                    default: globalThis.matter.defaultConfig.deviceName,
+                  },
+                  port: {
+                    type: 'number',
+                    title: this.$translate.instant('settings.matter.port'),
+                    description: this.$translate.instant('settings.matter.port_desc', {
+                      default: globalThis.matter.defaultConfig.port,
+                    }),
+                    default: globalThis.matter.defaultConfig.port,
+                    minimum: 1025,
+                    maximum: 65534,
+                  },
+                  vendorId: {
+                    type: 'number',
+                    title: this.$translate.instant('settings.matter.vendor_id'),
+                    description: this.$translate.instant('settings.matter.vendor_id_desc', {
+                      default: globalThis.matter.defaultConfig.vendorId,
+                    }),
+                    default: globalThis.matter.defaultConfig.vendorId,
+                    minimum: 1025,
+                    maximum: 65534,
+                  },
+                  productId: {
+                    type: 'number',
+                    title: this.$translate.instant('settings.matter.product_id'),
+                    description: this.$translate.instant('settings.matter.product_id_desc', {
+                      default: globalThis.matter.defaultConfig.productId,
+                    }),
+                    default: globalThis.matter.defaultConfig.productId,
+                    minimum: 0,
+                  },
+                },
+              },
               mdns: {
                 type: 'object',
                 properties: {

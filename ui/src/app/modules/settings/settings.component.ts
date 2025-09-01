@@ -18,6 +18,7 @@ import { SpinnerComponent } from '@/app/core/components/spinner/spinner.componen
 import { NotificationService } from '@/app/core/notification.service'
 import { SettingsService } from '@/app/core/settings.service'
 import { TerminalService } from '@/app/core/terminal.service'
+import { HomebridgeConfig } from '@/app/modules/config-editor/config-editor.interfaces'
 import { AccessoryControlListsComponent } from '@/app/modules/settings/accessory-control-lists/accessory-control-lists.component'
 import { BackupComponent } from '@/app/modules/settings/backup/backup.component'
 import { RemoveAllAccessoriesComponent } from '@/app/modules/settings/remove-all-accessories/remove-all-accessories.component'
@@ -68,6 +69,7 @@ export class SettingsComponent implements OnInit {
     display: true,
     startup: true,
     network: true,
+    matter: true,
     security: true,
     terminal: true,
     reset: true,
@@ -87,6 +89,7 @@ export class SettingsComponent implements OnInit {
   public enableTerminalAccess = this.$settings.env.enableTerminalAccess
   public isPwa = Boolean(isStandalonePWA())
   public webrootSettingDisabledAccess = false
+  public matterDefaults: HomebridgeConfig['matter']
 
   public hbNameIsInvalid = false
   public hbNameIsSaving = false
@@ -210,10 +213,30 @@ export class SettingsComponent implements OnInit {
   public hbLinuxRestartIsSaving = false
   public hbLinuxRestartFormControl = new FormControl('')
 
+  // Matter settings form controls
+  public matterEnabledIsSaving = false
+  public matterEnabledFormControl = new FormControl(false)
+
+  public matterPortIsInvalid = false
+  public matterPortIsSaving = false
+  public matterPortFormControl = new FormControl(0)
+
+  public matterVendorIdIsInvalid = false
+  public matterVendorIdIsSaving = false
+  public matterVendorIdFormControl = new FormControl(0)
+
+  public matterProductIdIsInvalid = false
+  public matterProductIdIsSaving = false
+  public matterProductIdFormControl = new FormControl(0)
+
+  public matterDeviceNameIsSaving = false
+  public matterDeviceNameFormControl = new FormControl('')
+
   public readonly linkDebug = '<a href="https://github.com/homebridge/homebridge-config-ui-x/wiki/Debug-Common-Values" target="_blank" rel="noopener noreferrer"><i class="fa fa-fw fa-external-link-alt primary-text"></i></a>'
 
   public async ngOnInit() {
     this.isHbV2 = this.$settings.env.homebridgeVersion.startsWith('2')
+    this.matterDefaults = globalThis.matter.defaultConfig
 
     await this.initNetworkingOptions()
     await this.initStartupSettings()
@@ -385,6 +408,9 @@ export class SettingsComponent implements OnInit {
     this.hbLinuxRestartFormControl.valueChanges
       .pipe(debounceTime(1500))
       .subscribe((value: string) => this.hbLinuxRestartSave(value))
+
+    // Initialize Matter settings
+    await this.initMatterSettings()
 
     this.loading = false
   }
@@ -1387,6 +1413,170 @@ export class SettingsComponent implements OnInit {
         }
       }
     })
+  }
+
+  private async initMatterSettings() {
+    try {
+      const config = await firstValueFrom(this.$api.get('/config-editor'))
+      const matterConfig: HomebridgeConfig['matter'] = config.matter || {}
+
+      this.matterEnabledFormControl.patchValue(Object.keys(matterConfig).length > 0)
+      this.matterEnabledFormControl.valueChanges
+        .pipe(debounceTime(750))
+        .subscribe((value: boolean) => this.matterEnabledSave(value))
+
+      this.matterDeviceNameFormControl.patchValue(matterConfig.deviceName || globalThis.matter.defaultConfig.deviceName)
+      this.matterDeviceNameFormControl.valueChanges
+        .pipe(debounceTime(1500))
+        .subscribe((value: string) => this.matterDeviceNameSave(value))
+
+      this.matterPortFormControl.patchValue(matterConfig.port || globalThis.matter.defaultConfig.port)
+      this.matterPortFormControl.valueChanges
+        .pipe(debounceTime(1500))
+        .subscribe((value: number) => this.matterPortSave(value))
+
+      this.matterVendorIdFormControl.patchValue(matterConfig.vendorId || globalThis.matter.defaultConfig.vendorId)
+      this.matterVendorIdFormControl.valueChanges
+        .pipe(debounceTime(1500))
+        .subscribe((value: number) => this.matterVendorIdSave(value))
+
+      this.matterProductIdFormControl.patchValue(matterConfig.productId || globalThis.matter.defaultConfig.productId)
+      this.matterProductIdFormControl.valueChanges
+        .pipe(debounceTime(1500))
+        .subscribe((value: number) => this.matterProductIdSave(value))
+    } catch (error) {
+      console.error('Failed to load Matter configuration:', error)
+      this.$toastr.error('Failed to load Matter configuration', this.$translate.instant('toast.title_error'))
+    }
+  }
+
+  private async saveMatterConfigChange(updates: any) {
+    try {
+      let config = await firstValueFrom(this.$api.get('/config-editor'))
+
+      if (!config.matter) {
+        config = {
+          bridge: config.bridge,
+          matter: {},
+          ...config,
+        }
+      }
+
+      // Apply updates to the matter configuration
+      Object.assign(config.matter, updates)
+
+      await firstValueFrom(this.$api.post('/config-editor', config))
+      this.showRestartToast()
+    } catch (error) {
+      console.error('Failed to save Matter configuration:', error)
+      this.$toastr.error('Failed to save Matter configuration', this.$translate.instant('toast.title_error'))
+      throw error
+    }
+  }
+
+  private async matterEnabledSave(value: boolean) {
+    try {
+      this.matterEnabledIsSaving = true
+
+      if (value) {
+        if (!this.matterDeviceNameFormControl.value) {
+          this.matterDeviceNameFormControl.patchValue(globalThis.matter.defaultConfig.deviceName, { emitEvent: false })
+        }
+        if (!this.matterPortFormControl.value) {
+          this.matterPortFormControl.patchValue(globalThis.matter.defaultConfig.port, { emitEvent: false })
+        }
+        if (!this.matterVendorIdFormControl.value) {
+          this.matterVendorIdFormControl.patchValue(globalThis.matter.defaultConfig.vendorId, { emitEvent: false })
+        }
+        if (!this.matterProductIdFormControl.value) {
+          this.matterProductIdFormControl.patchValue(globalThis.matter.defaultConfig.productId, { emitEvent: false })
+        }
+        // Restoring from cache or setting defaults
+        await this.saveMatterConfigChange({
+          deviceName: this.matterDeviceNameFormControl.value,
+          port: this.matterPortFormControl.value,
+          vendorId: this.matterVendorIdFormControl.value,
+          productId: this.matterProductIdFormControl.value,
+        })
+      } else {
+        // Caching current config and removing matter section
+        const config = await firstValueFrom(this.$api.get('/config-editor'))
+        delete config.matter
+        await firstValueFrom(this.$api.post('/config-editor', config))
+        this.showRestartToast()
+      }
+      setTimeout(() => {
+        this.matterEnabledIsSaving = false
+      }, 1000)
+    } catch (error) {
+      this.matterEnabledIsSaving = false
+    }
+  }
+
+  private async matterPortSave(value: number) {
+    if (!value || typeof value !== 'number' || value < 1025 || value > 65533 || Number.isInteger(value) === false) {
+      this.matterPortIsInvalid = true
+      return
+    }
+
+    try {
+      this.matterPortIsSaving = true
+      await this.saveMatterConfigChange({ port: value })
+      this.matterPortIsInvalid = false
+      setTimeout(() => {
+        this.matterPortIsSaving = false
+      }, 1000)
+    } catch (error) {
+      this.matterPortIsSaving = false
+    }
+  }
+
+  private async matterVendorIdSave(value: number) {
+    if (!value || typeof value !== 'number' || value < 1 || value > 65535 || Number.isInteger(value) === false) {
+      this.matterVendorIdIsInvalid = true
+      return
+    }
+
+    try {
+      this.matterVendorIdIsSaving = true
+      await this.saveMatterConfigChange({ vendorId: value })
+      this.matterVendorIdIsInvalid = false
+      setTimeout(() => {
+        this.matterVendorIdIsSaving = false
+      }, 1000)
+    } catch (error) {
+      this.matterVendorIdIsSaving = false
+    }
+  }
+
+  private async matterProductIdSave(value: number) {
+    if (!value || typeof value !== 'number' || value < 1 || value > 65535 || Number.isInteger(value) === false) {
+      this.matterProductIdIsInvalid = true
+      return
+    }
+
+    try {
+      this.matterProductIdIsSaving = true
+      await this.saveMatterConfigChange({ productId: value })
+      this.matterProductIdIsInvalid = false
+      setTimeout(() => {
+        this.matterProductIdIsSaving = false
+      }, 1000)
+    } catch (error) {
+      this.matterProductIdIsSaving = false
+    }
+  }
+
+  private async matterDeviceNameSave(value: string) {
+    try {
+      this.matterDeviceNameIsSaving = true
+      await this.saveMatterConfigChange({ deviceName: value || 'Homebridge Matter Bridge' })
+      setTimeout(() => {
+        this.matterDeviceNameIsSaving = false
+      }, 1000)
+    } catch (error) {
+      this.matterDeviceNameIsSaving = false
+    }
   }
 
   private showRestartToast() {
