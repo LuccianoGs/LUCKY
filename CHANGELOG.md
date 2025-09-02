@@ -24,6 +24,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - add config option to always show beta versions of plugins
 - fix ios safari burger menu viewport issue
 - revisit: fix for accessory control issue on android-edge/chrome
+- update to use font-awesome v7
 
 ### Other Changes
 
