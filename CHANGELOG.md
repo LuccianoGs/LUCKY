@@ -12,6 +12,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 ### Other Changes
 
 - preserve custom service info for undiscovered accessories
+- improvements to backend types and organisation
 
 ### Homebridge Dependencies
 
