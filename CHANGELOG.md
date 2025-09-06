@@ -12,6 +12,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - put services types into translatable strings
 - added config option to configure a webroot for the ui
 - prevent url-based settings from being changed from a pwa
+- add node 24 info to node modal + prevent node 24 upgrades on 32-bit systems
 
 ### Other Changes
 
