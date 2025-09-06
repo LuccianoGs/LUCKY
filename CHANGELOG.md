@@ -10,6 +10,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - updates to the `ja.json` language file (#2570) (@FreeWiFi7749)
 - refreshed icons: heater, cooler, de/humidifier + thermostat
 - put services types into translatable strings
+- add node 24 info to node modal + prevent node 24 upgrades on 32-bit systems
 
 ### Other Changes
 
