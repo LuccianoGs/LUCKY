@@ -2,13 +2,44 @@
   <div class="col-6">
     <h3 class="primary-text m-0">{{ 'menu.settings.title' | translate }}</h3>
   </div>
-  <div class="col-6 text-end"></div>
+  <div class="col-6 text-end">
+    <button
+      type="button"
+      class="btn btn-elegant my-0 me-0"
+      (click)="toggleSearch()"
+      [attr.aria-label]="'form.search' | translate"
+    >
+      <i class="fas{{ showSearchBar ? ' primary-text' : '' }} fa-search"></i>
+    </button>
+  </div>
 </div>
 
-@if (loading) {
+@if (showSearchBar) {
+<div class="row">
+  <div class="col-md-12">
+    <form novalidate>
+      <input
+        type="text"
+        class="search-bar"
+        #searchInput
+        [placeholder]="'form.search' | translate"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="filterSettings()"
+        [ngModelOptions]="{standalone: true}"
+      />
+      @if (searchQuery) {
+      <a class="search-bar-clear" href="javascript:void(0)" (click)="clearSearch()">
+        <i class="fas fa-square-xmark"></i>
+      </a>
+      }
+    </form>
+  </div>
+</div>
+} @if (loading) {
 <app-spinner />
 } @else {
 <!-- GENERAL SETTINGS -->
+@if (isSectionVisible('general')) {
 <div class="my-4">
   <div
     role="button"
@@ -25,6 +56,7 @@
   </div>
   @if (showFields.general) {
   <ul class="list-group list-group-box mt-2 mx-0" id="fieldsGeneral">
+    @if (!isItemHidden('setting-name')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>{{ 'settings.name' | translate }}</span>
       <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
@@ -40,6 +72,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-backup')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2"> {{ 'backup.title_backup' | translate }} </span>
       <button
@@ -51,6 +84,7 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    } @if (!isItemHidden('setting-restore')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2"> {{ 'config.restore.title' | translate }} </span>
       <button
@@ -62,6 +96,7 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    } @if (!isItemHidden('setting-users')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2"> {{ 'menu.tooltip_user_accounts' | translate }} </span>
       <a
@@ -73,11 +108,14 @@
         <i class="fas fa-arrow-right"></i>
       </a>
     </li>
+    }
   </ul>
   }
 </div>
+}
 
 <!-- DISPLAY SETTINGS -->
+@if (isSectionVisible('display')) {
 <div class="my-4">
   <div
     role="button"
@@ -94,6 +132,7 @@
   </div>
   @if (showFields.display) {
   <ul class="list-group list-group-box mt-2 mx-0" id="fieldsDisplay">
+    @if (!isItemHidden('setting-lang')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       {{ 'settings.display.lang' | translate }}
       <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
@@ -133,6 +172,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-theme')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       {{ 'settings.display.theme' | translate }}
       <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
@@ -156,6 +196,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-lighting')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       {{ 'settings.display.lighting_mode' | translate }}
       <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
@@ -169,6 +210,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-menu')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       {{ 'settings.display.menu_mode' | translate }}
       <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
@@ -181,6 +223,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-temp')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       {{ 'settings.display.temp_units' | translate }}
       <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
@@ -193,6 +236,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-betas')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span
         >{{ 'settings.display.show_betas' | translate }}
@@ -214,6 +258,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-wallpaper')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">{{ 'settings.display.wallpaper' | translate }}</span>
       <button
@@ -225,11 +270,14 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    }
   </ul>
   }
 </div>
+}
 
 <!-- STARTUP/ENV OPTIONS -->
+@if (isSectionVisible('startup')) {
 <div class="my-4">
   <div
     role="button"
@@ -246,6 +294,7 @@
   </div>
   @if (showFields.startup) {
   <ul class="list-group list-group-box mb-4 mx-0" id="fieldsStartup">
+    @if (!isItemHidden('setting-debug')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.startup.debug' | translate }} <code>-D</code><br />
@@ -269,6 +318,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-insecure')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.startup.insecure' | translate }} <code>-I</code><br />
@@ -290,6 +340,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-keep')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.startup.keep_accessories' | translate }} <code>-K</code><br />
@@ -311,6 +362,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-metrics-startup')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.startup.metrics' | translate }}<br />
@@ -332,6 +384,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-package-path')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.network.hb_package' | translate }}<br />
@@ -350,7 +403,7 @@
         }
       </div>
     </li>
-    @if (platform === 'linux') {
+    } @if (platform === 'linux') {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.linux.shutdown' | translate }}<br />
@@ -369,6 +422,7 @@
         }
       </div>
     </li>
+    @if (!isItemHidden('setting-linux-restart')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.linux.restart' | translate }}<br />
@@ -387,7 +441,7 @@
         }
       </div>
     </li>
-    @if (runningOnRaspberryPi) {
+    } @if (runningOnRaspberryPi) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.linux.temp' | translate }}<br />
@@ -406,7 +460,7 @@
         }
       </div>
     </li>
-    } }
+    } } @if (!isItemHidden('setting-env-debug-manual')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         <span class="font-monospace">DEBUG</span><br />
@@ -427,6 +481,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-env-node')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         <span class="font-monospace">NODE_OPTIONS</span><br />
@@ -444,7 +499,7 @@
         }
       </div>
     </li>
-    @if (runningInDocker) {
+    } @if (runningInDocker) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'menu.docker.startup_script' | translate }}<br />
@@ -463,8 +518,10 @@
   </ul>
   }
 </div>
+}
 
 <!-- NETWORK SETTINGS -->
+@if (isSectionVisible('network')) {
 <div class="my-4">
   <div
     role="button"
@@ -481,6 +538,7 @@
   </div>
   @if (showFields.network) {
   <ul class="list-group list-group-box mt-2 mx-0" id="fieldsNetwork">
+    @if (!isItemHidden('setting-interfaces')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">
         {{ 'settings.network.title_network_interfaces' | translate }}<br />
@@ -510,6 +568,7 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    } @if (!isItemHidden('setting-mdns')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.mdns_advertiser' | translate }}<br />
@@ -538,6 +597,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-port-hb')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.network.port_hb' | translate }}<br />
@@ -558,33 +618,7 @@
         }
       </div>
     </li>
-    <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
-      <span>
-        {{ 'settings.network.port_ui' | translate }}<br />
-        <small class="grey-text pe-2">{{ 'settings.network.port_ui_desc' | translate }}</small>
-        @if (isPwa) {
-        <br /><small class="grey-text pe-2">
-          <i class="fas fa-exclamation-triangle red-text"></i>
-          {{ 'settings.warning_pwa' | translate }}
-        </small>
-        }
-      </span>
-      <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
-        <input
-          class="form-control custom-input resp-input order-1 order-md-2"
-          type="number"
-          min="1025"
-          max="65533"
-          placeholder="8581"
-          [formControl]="uiPortFormControl"
-          [attr.aria-label]="('settings.network.port_ui' | translate)"
-          [ngClass]="{ 'is-invalid': uiPortIsInvalid }"
-        />
-        @if (uiPortIsSaving) {
-        <i @fadeInOut class="fas fa-floppy-disk primary-text fa-xl me-0 me-md-2 ms-2 ms-md-0 order-2 order-md-1"></i>
-        }
-      </div>
-    </li>
+    } @if (!isItemHidden('setting-port-range')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.network.port_start' | translate }}<br />
@@ -605,6 +639,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-port-end')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.network.port_end' | translate }}<br />
@@ -625,6 +660,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-network-host')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.network.host' | translate }}<br />
@@ -650,6 +686,61 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-network-proxy')) {
+    <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
+      <span>
+        {{ 'settings.network.proxy' | translate }}<br />
+        <small class="grey-text pe-2">{{ 'settings.network.proxy_desc' | translate }}</small>
+        @if (isPwa) {
+        <br /><small class="grey-text pe-2">
+          <i class="fas fa-exclamation-triangle red-text"></i>
+          {{ 'settings.warning_pwa' | translate }}
+        </small>
+        }
+      </span>
+      <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
+        <input
+          class="form-control custom-input resp-input order-1 order-md-2"
+          type="text"
+          pattern="^[^{}/:\\s]+(?::\d+)?$"
+          placeholder="example.com:8443"
+          [formControl]="uiProxyHostFormControl"
+          [attr.aria-label]="'settings.network.proxy' | translate"
+        />
+        @if (uiProxyHostIsSaving) {
+        <i @fadeInOut class="fas fa-floppy-disk primary-text fa-xl me-0 me-md-2 ms-2 ms-md-0 order-2 order-md-1"></i>
+        }
+      </div>
+    </li>
+    } @if (!isItemHidden('setting-ui-port-network')) {
+    <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
+      <span>
+        {{ 'settings.network.port_ui' | translate }}<br />
+        <small class="grey-text pe-2">{{ 'settings.network.port_ui_desc' | translate }}</small>
+        @if (isPwa) {
+        <br /><small class="grey-text pe-2">
+          <i class="fas fa-exclamation-triangle red-text"></i>
+          {{ 'settings.warning_pwa' | translate }}
+        </small>
+        }
+      </span>
+      <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
+        <input
+          class="form-control custom-input resp-input order-1 order-md-2"
+          type="number"
+          min="1025"
+          max="65533"
+          placeholder="8581"
+          [formControl]="uiPortFormControl"
+          [attr.aria-label]="'settings.network.port_ui' | translate"
+          [ngClass]="{ 'is-invalid': uiPortIsInvalid }"
+        />
+        @if (uiPortIsSaving) {
+        <i @fadeInOut class="fas fa-floppy-disk primary-text fa-xl me-0 me-md-2 ms-2 ms-md-0 order-2 order-md-1"></i>
+        }
+      </div>
+    </li>
+    } @if (!isItemHidden('setting-webroot-network')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.network.webroot' | translate }}
@@ -680,36 +771,14 @@
         }
       </div>
     </li>
-    <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
-      <span>
-        {{ 'settings.network.proxy' | translate }}<br />
-        <small class="grey-text pe-2">{{ 'settings.network.proxy_desc' | translate }}</small>
-        @if (isPwa) {
-        <br /><small class="grey-text pe-2">
-          <i class="fas fa-exclamation-triangle red-text"></i>
-          {{ 'settings.warning_pwa' | translate }}
-        </small>
-        }
-      </span>
-      <div class="my-3 my-md-0 ps-0 ps-md-5 w-auto d-flex align-items-center">
-        <input
-          class="form-control custom-input resp-input order-1 order-md-2"
-          type="text"
-          pattern="^[^{}/:\\s]+(?::\d+)?$"
-          placeholder="example.com:8443"
-          [formControl]="uiProxyHostFormControl"
-          [attr.aria-label]="('settings.network.proxy' | translate)"
-        />
-        @if (uiProxyHostIsSaving) {
-        <i @fadeInOut class="fas fa-floppy-disk primary-text fa-xl me-0 me-md-2 ms-2 ms-md-0 order-2 order-md-1"></i>
-        }
-      </div>
-    </li>
+    }
   </ul>
   }
 </div>
+}
 
 <!-- LOGGING & TERMINAL SETTINGS -->
+@if (isSectionVisible('terminal')) {
 <div class="my-4">
   <div
     role="button"
@@ -729,6 +798,7 @@
   </div>
   @if (showFields.terminal) {
   <ul class="list-group list-group-box mt-2 mx-0" id="fieldsTerminal">
+    @if (!isItemHidden('setting-terminal-log-max')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.terminal.log_max' | translate }}<br />
@@ -749,7 +819,7 @@
         }
       </div>
     </li>
-    @if (hbLogSizeFormControl.value > 0) {
+    } @if (hbLogSizeFormControl.value > 0) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.terminal.log_truncate' | translate }}<br />
@@ -770,7 +840,7 @@
         }
       </div>
     </li>
-    } @if (enableTerminalAccess) {
+    } @if (enableTerminalAccess) { @if (!isItemHidden('setting-terminal-persistence')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.terminal.persistence' | translate }}
@@ -793,7 +863,7 @@
         }
       </div>
     </li>
-    @if (!uiTerminalPersistenceFormControl.value) {
+    } @if (!uiTerminalPersistenceFormControl.value) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.terminal.warning' | translate }}
@@ -816,7 +886,7 @@
         }
       </div>
     </li>
-    } @if (uiTerminalPersistenceFormControl.value) {
+    } @if (uiTerminalPersistenceFormControl.value) { @if (!isItemHidden('setting-terminal-buffer')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <div class="d-flex flex-column">
         <span>
@@ -841,12 +911,14 @@
         }
       </div>
     </li>
-    } }
+    } } }
   </ul>
   }
 </div>
+}
 
 <!-- SECURITY SETTINGS -->
+@if (isSectionVisible('security')) {
 <div class="my-4">
   <div
     role="button"
@@ -866,6 +938,7 @@
   </div>
   @if (showFields.security) {
   <ul class="list-group list-group-box mt-2 mx-0" id="fieldsSecurity">
+    @if (!isItemHidden('setting-security-auth')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.security.auth' | translate }}<br />
@@ -887,7 +960,7 @@
         }
       </div>
     </li>
-    @if (uiAuthFormControl.value) {
+    } @if (uiAuthFormControl.value) { @if (!isItemHidden('setting-session-inactivity-nested')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.startup.session_inactivity_based' | translate }}
@@ -910,6 +983,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-security-session')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.startup.session' | translate }}<br />
@@ -931,7 +1005,7 @@
         }
       </div>
     </li>
-    }
+    } } @if (!isItemHidden('setting-security-https')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.security.https' | translate }}<br />
@@ -955,7 +1029,7 @@
         </select>
       </div>
     </li>
-    @if (this.uiSslTypeFormControl.value === 'keycert') {
+    } @if (this.uiSslTypeFormControl.value === 'keycert') {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>{{ 'settings.security.key' | translate }}</span>
       @if (isPwa) {
@@ -977,6 +1051,7 @@
         }
       </div>
     </li>
+    @if (!isItemHidden('setting-security-cert')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>{{ 'settings.security.cert' | translate }}</span>
       @if (isPwa) {
@@ -998,7 +1073,7 @@
         }
       </div>
     </li>
-    } @if (this.uiSslTypeFormControl.value === 'pfx') {
+    } } @if (this.uiSslTypeFormControl.value === 'pfx') {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>{{ 'settings.security.pfx' | translate }}</span>
       @if (isPwa) {
@@ -1020,6 +1095,7 @@
         }
       </div>
     </li>
+    @if (!isItemHidden('setting-security-pass')) {
     <li class="list-group-item d-block d-md-flex justify-content-between align-items-center">
       <span>{{ 'settings.security.pass' | translate }}</span>
       @if (isPwa) {
@@ -1043,7 +1119,7 @@
         }
       </div>
     </li>
-    }
+    } } @if (!isItemHidden('setting-security-control')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">
         {{ 'settings.security.ui_control' | translate }}<br />
@@ -1058,11 +1134,14 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    }
   </ul>
   }
 </div>
+}
 
 <!-- CACHE SETTINGS -->
+@if (isSectionVisible('cache')) {
 <div class="my-4">
   <div
     role="button"
@@ -1081,6 +1160,7 @@
   <p class="small grey-text mb-2 mx-0">{{ 'settings.cache.desc' | translate }}</p>
   } @if (showFields.cache) {
   <ul class="list-group list-group-box mb-4 mx-0" id="fieldsCache">
+    @if (!isItemHidden('setting-accessory-debug')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>
         {{ 'settings.accessory.debug' | translate }}<br />
@@ -1102,6 +1182,7 @@
         }
       </div>
     </li>
+    } @if (!isItemHidden('setting-reset-accessory-ind')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">
         {{ 'reset.accessory_ind.title' | translate }}<br />
@@ -1116,6 +1197,7 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    } @if (!isItemHidden('setting-reset-bridge-accessories')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">
         {{ 'reset.bridge_accessories.title' | translate }}<br />
@@ -1130,6 +1212,7 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    } @if (!isItemHidden('setting-reset-accessory-all')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">
         {{ 'reset.accessory_all.title' | translate }}<br />
@@ -1144,11 +1227,14 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    }
   </ul>
   }
 </div>
+}
 
 <!-- RESET SETTINGS -->
+@if (isSectionVisible('reset')) {
 <div class="my-4">
   <div
     role="button"
@@ -1167,6 +1253,7 @@
   <p class="small grey-text mb-2 mx-0">{{ 'reset.bridges.desc' | translate }}</p>
   } @if (showFields.reset) {
   <ul class="list-group list-group-box mt-2 mx-0" id="fieldsReset">
+    @if (!isItemHidden('setting-reset-bridge-ind')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">
         {{ 'reset.bridge_ind.title' | translate }}<br />
@@ -1181,6 +1268,7 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    } @if (!isItemHidden('setting-reset-bridge-all')) {
     <li class="list-group-item d-flex justify-content-between align-items-center">
       <span class="pe-2">
         {{ 'reset.bridge_all.title' | translate | titlecase }}<br />
@@ -1195,8 +1283,10 @@
         <i class="fas fa-arrow-right"></i>
       </button>
     </li>
+    }
   </ul>
   }
 </div>
+}
 <div class="pb-3"></div>
 }
