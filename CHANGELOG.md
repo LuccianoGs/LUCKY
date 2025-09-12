@@ -15,6 +15,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - add node 24 info to node modal + prevent node 24 upgrades on 32-bit systems
 - added config option to for inactivity-based session timeout
 - add search bar on settings page for filtering options
+- added config option to advertise the ui over mdns
 
 ### Other Changes
 
