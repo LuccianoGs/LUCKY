@@ -14,6 +14,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - prevent url-based settings from being changed from a pwa
 - add node 24 info to node modal + prevent node 24 upgrades on 32-bit systems
 - added config option to for inactivity-based session timeout
+- add search bar on settings page for filtering options
 
 ### Other Changes
 
