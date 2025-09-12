@@ -17,6 +17,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - add pull request targeting guidelines to copilot instructions (#2563) (@NorthernMan54)
 - preserve custom service info for undiscovered accessories
 - improvements to backend types and organisation
+- include `homebridge` check with prefer betas settings
 
 ### Homebridge Dependencies
 
