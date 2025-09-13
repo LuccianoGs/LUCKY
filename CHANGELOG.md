@@ -24,6 +24,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - improvements to backend types and organisation
 - include `homebridge` check with prefer betas settings
 - hide updates for the ui when running in dev mode
+- temporary fix for `@ng-formworks-core` for schemas
 
 ### Homebridge Dependencies
 
