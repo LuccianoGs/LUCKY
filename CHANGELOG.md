@@ -14,6 +14,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - added config option to for inactivity-based session timeout
 - add search bar on settings page for filtering options
 - added config option to advertise the ui over mdns
+- implement html page titles on section pages (#2579)
 
 ### Other Changes
 
