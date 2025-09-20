@@ -7,6 +7,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 ### UI Changes
 
 - added config option to advertise the ui over mdns
+- added config option to for inactivity-based session timeout
 
 ### Homebridge Dependencies
 
