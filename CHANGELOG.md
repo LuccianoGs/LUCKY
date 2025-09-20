@@ -14,6 +14,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - use hb icon for child bridges, improve bridge config modal
 - fix infinite loading spinner on authentication expiry (@copilot)
 - added config option to advertise the ui over mdns
+- added config option to for inactivity-based session timeout
 
 ### Homebridge Dependencies
 
