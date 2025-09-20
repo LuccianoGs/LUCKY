@@ -13,6 +13,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - fix air purifier off switch in control modal
 - use hb icon for child bridges, improve bridge config modal
 - fix infinite loading spinner on authentication expiry (@copilot)
+- added config option to advertise the ui over mdns
 
 ### Homebridge Dependencies
 
