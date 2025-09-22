@@ -46,10 +46,28 @@ export class AccessoryControlListsComponent implements OnInit {
     this.originalBlacklist = [...this.updatedBlacklist]
 
     try {
-      const pairings = await firstValueFrom(this.$api.get('/server/pairings'))
-      this.mainPairing = pairings.find(p => p._main)
-      this.pairings = pairings
-        .filter(p => !p._main)
+      // Get the main bridge configuration
+      const config = await firstValueFrom(this.$api.get('/config-editor'))
+      const bridges = await firstValueFrom(this.$api.get('/child-bridges'))
+
+      // Create main bridge pairing info from config
+      this.mainPairing = {
+        name: config.bridge?.name || 'Homebridge',
+        _username: config.bridge?.username || '',
+        _isPaired: true, // Main bridge is always paired if UI is accessible
+        _main: true,
+      }
+
+      // Map child bridges to expected format
+      this.pairings = bridges
+        .map((bridge: any) => ({
+          ...bridge,
+          // For HAP/external bridges, remove colons from MAC address; for Matter bridges, use serialNumber as-is
+          _id: (bridge.type === 'hap' || bridge.type === 'external') ? bridge.username?.replace(/:/g, '') : bridge.username,
+          _username: bridge.username,
+          _isPaired: bridge.paired || bridge.commissioned || false,
+          _category: bridge.type === 'external' ? bridge.category : 'bridge',
+        }))
         .sort((a, b) => a.name.localeCompare(b.name))
     } catch (error) {
       console.error(error)

@@ -45,6 +45,8 @@ export class ServerController {
   @Put('/restart/:deviceId')
   @ApiOperation({
     summary: 'Restart a child bridge instance.',
+    deprecated: true,
+    description: 'DEPRECATED: Use PUT /child-bridges/:identifier/restart instead.',
   })
   restartChildBridge(@Param('deviceId') deviceId: string) {
     return this.childBridgesService.restartChildBridge(deviceId)
@@ -121,14 +123,22 @@ export class ServerController {
   }
 
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'List all paired accessories (main bridge, external cameras, TVs etc).' })
+  @ApiOperation({
+    summary: 'List all paired accessories (main bridge, external cameras, TVs etc).',
+    deprecated: true,
+    description: 'DEPRECATED: Use GET /child-bridges instead for unified bridge management.',
+  })
   @Get('/pairings')
   getDevicePairings() {
     return this.serverService.getDevicePairings()
   }
 
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'Get a single device pairing.' })
+  @ApiOperation({
+    summary: 'Get a single device pairing.',
+    deprecated: true,
+    description: 'DEPRECATED: Use GET /child-bridges/:username/pairing instead.',
+  })
   @Get('/pairings/:deviceId')
   getDevicePairingById(@Param('deviceId') deviceId: string) {
     return this.serverService.getDevicePairingById(deviceId)
@@ -137,6 +147,8 @@ export class ServerController {
   @UseGuards(AdminGuard)
   @ApiOperation({
     summary: 'Remove a single paired bridge.',
+    deprecated: true,
+    description: 'DEPRECATED: Use DELETE /child-bridges/:username/pairing instead.',
   })
   @ApiParam({ name: 'deviceId' })
   @ApiQuery({ name: 'resetPairingInfo', type: Boolean })
@@ -150,6 +162,8 @@ export class ServerController {
   @UseGuards(AdminGuard)
   @ApiOperation({
     summary: 'Remove multiple paired bridges.',
+    deprecated: true,
+    description: 'DEPRECATED: Use DELETE /child-bridges instead.',
   })
   @ApiBody({ description: 'Array of paired bridges (id and resetPairingInfo) to remove from the cache', type: 'json', isArray: true })
   @Delete('/pairings')
@@ -161,6 +175,8 @@ export class ServerController {
   @UseGuards(AdminGuard)
   @ApiOperation({
     summary: 'Remove a paired bridge\'s cached accessories.',
+    deprecated: true,
+    description: 'DEPRECATED: Use DELETE /child-bridges/:username/accessories instead.',
   })
   @ApiParam({ name: 'deviceId' })
   @Delete('/pairings/:deviceId/accessories')
@@ -172,6 +188,8 @@ export class ServerController {
   @UseGuards(AdminGuard)
   @ApiOperation({
     summary: 'Remove multiple paired bridges\'s cached accessories.',
+    deprecated: true,
+    description: 'DEPRECATED: Use DELETE /child-bridges/accessories instead.',
   })
   @ApiBody({ description: 'Array of bridges (id) for which to remove accessories.', type: 'json', isArray: true })
   @Delete('/pairings/accessories')

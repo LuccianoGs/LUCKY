@@ -27,12 +27,15 @@ export class BridgesWidgetComponent implements OnInit, OnDestroy {
   private $translate = inject(TranslateService)
   private $ws = inject(WsService)
   private ioMain: IoNamespace
-  private ioChild: IoNamespace
+  private ioBridges: IoNamespace
 
   @Input() widget: Widget
 
   public homebridgeStatus = {} as any
-  public childBridges = []
+  public childBridges = [] // All bridge types
+  public hapBridges = [] // HAP bridges only
+  public matterBridges = [] // Matter bridges only
+  public externalBridges = [] // External bridges only
   public isRestarting = false
   public isAdmin = this.$auth.user.admin
 
@@ -54,13 +57,20 @@ export class BridgesWidgetComponent implements OnInit, OnDestroy {
       this.homebridgeStatus.status = 'down'
     })
 
-    this.ioChild = this.$ws.connectToNamespace('child-bridges')
-    this.ioChild.connected.subscribe(async () => {
-      this.getChildBridgeMetadata()
-      this.ioChild.socket.emit('monitor-child-bridge-status')
+    // Connect to unified child-bridges namespace
+    this.ioBridges = this.$ws.connectToNamespace('child-bridges')
+    this.ioBridges.connected.subscribe(async () => {
+      await this.getBridgeMetadata()
+      this.ioBridges.socket.emit('monitor-bridge-status')
     })
-    this.ioChild.socket.on('child-bridge-status-update', (data: any) => {
-      const existingBridge = this.childBridges.find(x => x.username === data.username)
+
+    // Handle unified bridge status updates
+    this.ioBridges.socket.on('bridge-status-update', (data: any) => {
+      const identifier = data.identifier || data.username
+      const existingBridge = this.childBridges.find(x =>
+        (x.identifier === identifier) || (x.username === identifier),
+      )
+
       if (existingBridge) {
         Object.assign(existingBridge, data)
         if (data.status === 'ok') {
@@ -68,15 +78,21 @@ export class BridgesWidgetComponent implements OnInit, OnDestroy {
         }
       } else {
         this.childBridges.push(data)
-        this.childBridges.sort((a, b) => a.name.localeCompare(b.name))
+        this.updateBridgeArrays()
       }
     })
   }
 
-  public async restartChildBridge(bridge: any) {
+  public async restartBridge(bridge: any) {
     try {
       bridge.restarting = true
-      await firstValueFrom(this.ioChild.request('restart-child-bridge', bridge.username))
+      // For HAP and External bridges, remove colons from MAC address for URL
+      // For Matter bridges, use serialNumber as-is (e.g., HB-XXXXXXXX-XXXX)
+      let usernameForUrl = bridge.username || bridge.identifier
+      if ((bridge.type === 'hap' || bridge.type === 'external' || !bridge.type) && usernameForUrl && usernameForUrl.includes(':')) {
+        usernameForUrl = usernameForUrl.replace(/:/g, '')
+      }
+      await firstValueFrom(this.$api.put(`/child-bridges/${usernameForUrl}/restart`, {}))
     } catch (error) {
       console.error(error)
       this.$toastr.error(this.$translate.instant('status.widget.bridge.restart_error'), this.$translate.instant('toast.title_error'))
@@ -102,17 +118,31 @@ export class BridgesWidgetComponent implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     this.ioMain.end()
-    this.ioChild.end()
+    this.ioBridges.end()
   }
 
   private async getHomebridgeStatus() {
     this.homebridgeStatus = await firstValueFrom(this.ioMain.request('get-homebridge-status'))
   }
 
-  private getChildBridgeMetadata() {
-    this.ioChild.request('get-homebridge-child-bridge-status').subscribe((data) => {
+  private async getBridgeMetadata() {
+    try {
+      // Use unified endpoint to get all bridge types
+      const data = await firstValueFrom(this.ioBridges.request('get-bridge-status'))
       this.childBridges = data
-      this.childBridges = data.sort((a, b) => a.name.localeCompare(b.name))
-    })
+      this.updateBridgeArrays()
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  private updateBridgeArrays() {
+    // Sort all bridges
+    this.childBridges.sort((a, b) => a.name.localeCompare(b.name))
+
+    // Filter by type for separate arrays if needed by template
+    this.hapBridges = this.childBridges.filter(b => b.type === 'hap' || !b.type)
+    this.matterBridges = this.childBridges.filter(b => b.type === 'matter')
+    this.externalBridges = this.childBridges.filter(b => b.type === 'external')
   }
 }

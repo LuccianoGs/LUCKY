@@ -33,9 +33,9 @@ export class RemoveBridgeAccessoriesComponent implements OnInit {
 
   public cleanBridges() {
     this.clicked = true
-    return this.$api.delete('/server/pairings/accessories', {
-      body: this.toDelete.map((id: string) => ({
-        id,
+    return this.$api.delete('/child-bridges/accessories', {
+      body: this.toDelete.map((username: string) => ({
+        username,
       })),
     }).subscribe({
       next: () => {
@@ -67,8 +67,17 @@ export class RemoveBridgeAccessoriesComponent implements OnInit {
 
   private async loadPairings() {
     try {
-      this.pairings = (await firstValueFrom(this.$api.get('/server/pairings')))
-        .filter((pairing: any) => pairing._category === 'bridge' && !pairing._main)
+      // Get both HAP and Matter bridges (excluding external)
+      this.pairings = (await firstValueFrom(this.$api.get('/child-bridges')))
+        .filter((bridge: any) => bridge.type === 'hap' || bridge.type === 'matter')
+        .map((bridge: any) => ({
+          ...bridge,
+          // For HAP bridges, remove colons from MAC address; for Matter bridges, use serialNumber as-is
+          _id: bridge.type === 'hap' ? bridge.username?.replace(/:/g, '') : bridge.username,
+          _username: bridge.username,
+          _isPaired: bridge.type === 'hap' ? (bridge.paired || false) : (bridge.commissioned || false),
+          _category: 'bridge',
+        }))
         .sort((a, b) => a.name.localeCompare(b.name))
     } catch (error) {
       console.error(error)

@@ -1,0 +1,28 @@
+.fa-custom-hap,
+.fa-custom-matter {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 1em;
+  line-height: 1;
+}
+
+.fa-custom-hap::before,
+.fa-custom-matter::before {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  background-color: currentColor;
+  vertical-align: middle;
+}
+
+.fa-custom-hap::before {
+  mask-image: url('../../assets/hap.svg');
+}
+
+.fa-custom-matter::before {
+  mask-image: url('../../assets/matter.svg');
+}

@@ -48,7 +48,7 @@ export class AccessoriesService {
           this.accessoryCache = data
         })
         .catch(error => console.error(error))
-      firstValueFrom(this.$api.get('/server/pairings'))
+      firstValueFrom(this.$api.get('/child-bridges'))
         .then((data) => {
           this.pairingCache = data
         })

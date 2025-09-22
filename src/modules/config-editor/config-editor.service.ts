@@ -292,6 +292,15 @@ export class ConfigEditorService {
           }
         })
       }
+
+      // Try and keep any _matter object 'clean'
+      if (block._matter) {
+        Object.keys(block._matter).forEach((key) => {
+          if (block._matter[key] === undefined || (typeof block._matter[key] === 'string' && block._matter[key].trim() === '')) {
+            delete block._matter[key]
+          }
+        })
+      }
     })
 
     // Replace with the provided config, trying to put it back in the same location

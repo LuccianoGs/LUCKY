@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common'
+import { forwardRef, Module } from '@nestjs/common'
 import { PassportModule } from '@nestjs/passport'
 
 import { ConfigModule } from '../../core/config/config.module'
@@ -17,7 +17,7 @@ import { ServerService } from './server.service'
     LoggerModule,
     ConfigEditorModule,
     AccessoriesModule,
-    ChildBridgesModule,
+    forwardRef(() => ChildBridgesModule),
     HomebridgeIpcModule,
   ],
   providers: [

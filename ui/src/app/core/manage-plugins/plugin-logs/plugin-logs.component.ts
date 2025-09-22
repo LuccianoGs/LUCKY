@@ -46,7 +46,9 @@ export class PluginLogsComponent implements OnInit, OnDestroy {
     this.midAction = true
     try {
       for (const bridge of this.childBridges) {
-        await firstValueFrom(this.$api.put(`/server/restart/${bridge.username}`, {}))
+        // Use unified endpoint that works for all bridge types
+        const identifier = bridge.identifier || bridge.username
+        await firstValueFrom(this.$api.put(`/child-bridges/${identifier}/restart`, {}))
       }
       this.$toastr.success(
         this.$translate.instant('plugins.manage.child_bridge_restart'),

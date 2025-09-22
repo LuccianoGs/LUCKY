@@ -18,22 +18,21 @@
       <i class="fa fa-cog fa-spin" style="font-size: 75px"></i>
     </div>
     } @if (!loading) {
+    <!-- Bridge info section -->
     <div class="mb-3 text-center">
-      <i class="fas fa-bridge primary-text" style="font-size: 75px"></i>
+      <i class="fas fa-network-wired primary-text" style="font-size: 75px"></i>
     </div>
     <ul class="mb-3">
-      <li [innerHTML]="'child_bridge.about' | translate: { link: linkChildBridges }"></li>
+      <li [innerHTML]=" 'child_bridge.about' | translate: { link: linkChildBridges }"></li>
+      <li>{{ 'matter.bridge_description' | translate }}</li>
       @if (configBlocks.length) {
-      <li>{{ 'child_bridge.bridges_paired' | translate }}</li>
-      @if (configBlocks.length === 1 && !deviceInfo[configBlocks[0]._bridge?.username] && originalBridges.length === 0)
-      {
-      <li>{{ 'child_bridge.bridges_paired_2' | translate }}</li>
-      } @if (canConfigure) {
-      <li>{{ 'child_bridge.select_type' | translate }}:</li>
-      } }
+      <li>{{ 'matter.bridge_settings_note' | translate }}</li>
+      }
     </ul>
+
     @if (canConfigure && configBlocks.length) {
-    <ul class="list-group list-group-box mb-0">
+    <!-- Platform/Accessory selector if multiple blocks -->
+    <ul class="list-group list-group-box mb-3">
       @if (configBlocks.length > 1) {
       <li class="list-group-item text-center grey-text small">{{ 'form.label.changes_kept' | translate }}</li>
       <li class="list-group-item d-flex flex-column flex-md-row align-items-center">
@@ -56,6 +55,7 @@
       } @if (configBlocks.length === 1) {
       <li class="list-group-item d-flex flex-column flex-md-row align-items-center">
         <label class="mb-2 mb-md-0 w-100 w-md-50">
+          <i class="fas fa-bridge me-1"></i>
           {{ (isPlatform ? 'child_bridge.config.platform' : 'child_bridge.config.accessory') | translate }}
         </label>
         <div class="text-start text-md-end w-100 w-md-50 grey-text font-monospace">
@@ -70,21 +70,8 @@
           {{ 'child_bridge.config.prevent' | translate }}
         </div>
       </li>
-      } @if (!currentBridgeHasLinks) {
-      <li class="list-group-item d-flex justify-content-between align-items-center flex-row pb-2">
-        <span class="text-start">{{ 'child_bridge.config.use' | translate }}</span>
-        <div class="text-end grey-text d-flex align-items-center">
-          <input
-            type="checkbox"
-            class="rendux-input"
-            [id]="'toggleExternalBridgeInput_' + selectedBlock"
-            (change)="toggleExternalBridge(configBlocks[selectedBlock], enabledBlocks[selectedBlock], selectedBlock)"
-            [(ngModel)]="enabledBlocks[selectedBlock]"
-          />
-          <label [for]="'toggleExternalBridgeInput_' + selectedBlock" class="rendux-label"></label>
-        </div>
-      </li>
-      @if (!configBlocks[selectedBlock]._bridge?.username && bridgesAvailableForLink.length) {
+      } @if (!currentBridgeHasLinks) { @if (!configBlocks[selectedBlock]._bridge?.username &&
+      bridgesAvailableForLink.length) {
       <li class="list-group-item d-flex flex-column flex-md-row align-items-center">
         <label for="bridgeLink" class="mb-2 mb-md-0 w-100 w-md-50"
           >{{ 'child_bridge.config.or_link' | translate }}</label
@@ -117,8 +104,60 @@
           {{ currentlySelectedLink.name }}
         </div>
       </li>
-      } @if (!currentlySelectedLink && configBlocks[selectedBlock]._bridge?.username) { @if
-      (deviceInfo[configBlocks[selectedBlock]._bridge?.username]) {
+      }
+    </ul>
+
+    <!-- HAP Bridge Section -->
+    <ul class="list-group list-group-box mb-3">
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span class="text-start">
+          <i class="fa-custom-hap me-1"></i>
+          {{ 'plugins.bridge_config.enable_hap' | translate }}
+        </span>
+        <div class="text-end grey-text d-flex align-items-center">
+          <input
+            type="checkbox"
+            class="rendux-input"
+            id="toggleHapBridge"
+            (change)="toggleHapBridge(enableHapBridge)"
+            [(ngModel)]="enableHapBridge"
+          />
+          <label for="toggleHapBridge" class="rendux-label"></label>
+        </div>
+      </li>
+
+      <!-- HAP Bridge status row if it exists -->
+      @if (enableHapBridge && configBlocks[selectedBlock]._bridge &&
+      deviceInfo[configBlocks[selectedBlock]._bridge?.username] &&
+      deviceInfo[configBlocks[selectedBlock]._bridge?.username] !== false) {
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span class="text-start"> {{ 'menu.label_status' | translate }} </span>
+        <span class="text-end">
+          @if (childBridgeStatus === 'ok') {
+          <span class="badge" style="background-color: #4caf50">
+            <i class="fas fa-check-circle"></i> {{ 'status.services.label_running' | translate }}
+          </span>
+          } @if (childBridgeStatus === 'pending') {
+          <span class="badge bg-warning">
+            <i class="fas fa-spinner fa-pulse"></i> {{ 'bridges.status.starting' | translate }}
+          </span>
+          } @if (childBridgeStatus === 'down' || (allChildBridgesStopped === true)) {
+          <span class="badge" style="background-color: #d32f2f">
+            <i class="fas fa-stop-circle"></i> {{ 'accessories.control.stopped' | translate }}
+          </span>
+          } @if (childBridgeStatus === 'unknown') {
+          <span class="badge bg-secondary">
+            <i class="fas fa-question-circle"></i> {{ 'accessories.control.unknown' | translate }}
+          </span>
+          }
+        </span>
+      </li>
+      }
+
+      <!-- HAP Bridge config when enabled -->
+      @if (enableHapBridge && configBlocks[selectedBlock]._bridge) {
+      <!-- Show QR code if bridge exists -->
+      @if (!currentlySelectedLink && deviceInfo[configBlocks[selectedBlock]._bridge?.username]) {
       <li class="list-group-item text-center">
         <div class="w-100 d-flex flex-column text-center">
           <app-qrcode
@@ -127,25 +166,69 @@
             style="width: 175px; height: 175px"
           >
           </app-qrcode>
-          <p class="mx-auto mt-3 mb-1">{{ deviceInfo[configBlocks[selectedBlock]._bridge?.username].pincode }}</p>
+          <p class="mx-auto mt-3 mb-1 font-monospace">
+            {{ deviceInfo[configBlocks[selectedBlock]._bridge?.username].pincode }}
+          </p>
           <p class="grey-text mx-auto small mb-1" style="max-width: 400px">
             <i
               class="fas fa-link"
               [ngClass]="{
-                'green-text': deviceInfo[configBlocks[selectedBlock]._bridge?.username]._isPaired,
-                'grey-text': !deviceInfo[configBlocks[selectedBlock]._bridge?.username]._isPaired
-              }"
+                  'green-text': deviceInfo[configBlocks[selectedBlock]._bridge?.username]._isPaired,
+                  'grey-text': !deviceInfo[configBlocks[selectedBlock]._bridge?.username]._isPaired
+                }"
             ></i>
             {{ (deviceInfo[configBlocks[selectedBlock]._bridge?.username]._isPaired ? 'status.widget.qr_paired' :
-            'status.widget.qr_unpaired') | translate }} @if
-            (!deviceInfo[configBlocks[selectedBlock]._bridge?.username]._isPaired) {
-            <span> &middot; {{ 'status.code_scan' | translate }} </span>
-            }
+            'status.widget.qr_unpaired') | translate }}
           </p>
+          <!-- HAP Bridge control buttons -->
+          <div class="d-flex justify-content-center gap-2 mt-3">
+            <button
+              type="button"
+              class="btn btn-sm btn-success"
+              (click)="doChildBridgeAction('start')"
+              [disabled]="childBridgeRestartInProgress || childBridgeStatus === 'ok' || childBridgeStatus === 'pending'"
+              title="{{ 'accessories.control.start' | translate }}"
+            >
+              <i class="fas fa-play"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              (click)="doChildBridgeAction('restart')"
+              [disabled]="childBridgeRestartInProgress || childBridgeStatus === 'pending'"
+              title="{{ 'menu.tooltip_restart' | translate }}"
+            >
+              @if (!childBridgeRestartInProgress) {
+              <i class="fas fa-sync-alt"></i>
+              } @if (childBridgeRestartInProgress) {
+              <i class="fas fa-spinner fa-pulse"></i>
+              }
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-danger"
+              (click)="doChildBridgeAction('stop')"
+              [disabled]="childBridgeRestartInProgress || childBridgeStatus === 'down' || childBridgeStatus === 'unknown'"
+              title="{{ 'accessories.control.stop' | translate }}"
+            >
+              <i class="fas fa-stop"></i>
+            </button>
+          </div>
         </div>
       </li>
+      }
+      <!-- Show restart message if bridge doesn't exist yet -->
+      @if (!deviceInfo[configBlocks[selectedBlock]._bridge?.username] ||
+      deviceInfo[configBlocks[selectedBlock]._bridge?.username] === false) {
+      <li class="list-group-item text-center">
+        <p class="grey-text mb-0 py-3">{{ 'child_bridge.restart_homebridge' | translate }}</p>
+      </li>
+      }
+      <!-- Only show configuration fields if bridge exists -->
+      @if (deviceInfo[configBlocks[selectedBlock]._bridge?.username] &&
+      deviceInfo[configBlocks[selectedBlock]._bridge?.username] !== false) {
       <li class="list-group-item d-flex flex-column flex-md-row align-items-center">
-        <label class="mb-2 mb-md-0 w-100 w-md-50">{{ 'accessories.bridge_username' | translate }}</label>
+        <label class="mb-2 mb-md-0 w-100 w-md-50">{{ 'users.label_username' | translate }}</label>
         <div class="text-start text-md-end w-100 w-md-50 grey-text font-monospace">
           {{ configBlocks[selectedBlock]._bridge.username }}
         </div>
@@ -238,27 +321,277 @@
           />
         </div>
       </li>
-      } }
+      }
+      <!-- End of HAP bridge exists check -->
+      }
+      <!-- End of HAP bridge enabled check -->
     </ul>
-    @if (configBlocks[selectedBlock]._bridge?.username && deviceInfo[configBlocks[selectedBlock]._bridge?.username] ===
-    false) {
-    <ngb-alert type="info" [dismissible]="false" class="mt-3 mb-0">
-      {{ 'child_bridge.restart_homebridge' | translate }}
-      <br />{{ 'child_bridge.return_to_pair' | translate }}
-    </ngb-alert>
-    } } @if (deleteBridges.length) {
+
+    <!-- Matter Bridge Section -->
+    <ul class="list-group list-group-box mb-0">
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span class="text-start">
+          <i class="fa-custom-matter me-1"></i>
+          {{ 'plugins.bridge_config.enable_matter' | translate }}
+        </span>
+        <div class="text-end grey-text d-flex align-items-center">
+          <input
+            type="checkbox"
+            class="rendux-input"
+            id="toggleMatterBridge"
+            (change)="toggleMatterBridge(enableMatterBridge)"
+            [(ngModel)]="enableMatterBridge"
+          />
+          <label for="toggleMatterBridge" class="rendux-label"></label>
+        </div>
+      </li>
+
+      <!-- Matter Bridge status row if it exists -->
+      @if (enableMatterBridge && configBlocks[selectedBlock]._matter && matterBridgeInfo.get(+selectedBlock)) {
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span class="text-start"> {{ 'menu.label_status' | translate }} </span>
+        <span class="text-end">
+          @if (matterBridgeInfo.get(+selectedBlock).status === 'ok') {
+          <span class="badge" style="background-color: #4caf50">
+            <i class="fas fa-check-circle"></i> {{ 'status.services.label_running' | translate }}
+          </span>
+          } @if (matterBridgeInfo.get(+selectedBlock).status === 'pending') {
+          <span class="badge bg-warning">
+            <i class="fas fa-spinner fa-pulse"></i> {{ 'bridges.status.starting' | translate }}
+          </span>
+          } @if (matterBridgeInfo.get(+selectedBlock).status === 'down') {
+          <span class="badge" style="background-color: #d32f2f">
+            <i class="fas fa-stop-circle"></i> {{ 'accessories.control.stopped' | translate }}
+          </span>
+          } @if (matterBridgeInfo.get(+selectedBlock).status === 'unknown' ||
+          !matterBridgeInfo.get(+selectedBlock).status) {
+          <span class="badge bg-secondary">
+            <i class="fas fa-question-circle"></i> {{ 'accessories.control.unknown' | translate }}
+          </span>
+          }
+        </span>
+      </li>
+      }
+
+      <!-- Matter Bridge config when enabled -->
+      @if (enableMatterBridge && configBlocks[selectedBlock]._matter) {
+      <!-- Show QR code if bridge exists -->
+      @if (matterBridgeInfo.get(+selectedBlock)) {
+      <li class="list-group-item text-center">
+        <div class="w-100 d-flex flex-column text-center">
+          <app-qrcode
+            [data]="matterBridgeInfo.get(+selectedBlock).qrCode"
+            class="mx-auto"
+            style="width: 175px; height: 175px"
+          >
+          </app-qrcode>
+          <p class="mx-auto mt-3 mb-1 font-monospace">
+            {{ formatMatterPairingCode(matterBridgeInfo.get(+selectedBlock).manualPairingCode) }}
+          </p>
+          <p class="grey-text mx-auto small mb-1" style="max-width: 400px">
+            <i
+              class="fas fa-link"
+              [ngClass]="{
+                  'green-text': matterBridgeInfo.get(+selectedBlock).commissioned,
+                  'grey-text': !matterBridgeInfo.get(+selectedBlock).commissioned
+                }"
+            ></i>
+            {{ (matterBridgeInfo.get(+selectedBlock).commissioned ? 'status.widget.qr_paired' :
+            'status.widget.qr_unpaired') | translate }}
+          </p>
+          <!-- Matter Bridge control buttons -->
+          <div class="d-flex justify-content-center gap-2 mt-3">
+            <button
+              type="button"
+              class="btn btn-sm btn-success"
+              (click)="doMatterBridgeAction('start')"
+              [disabled]="matterBridgeRestartInProgress || matterBridgeInfo.get(+selectedBlock).status === 'ok' || matterBridgeInfo.get(+selectedBlock).status === 'pending'"
+              title="{{ 'accessories.control.start' | translate }}"
+            >
+              <i class="fas fa-play"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              (click)="doMatterBridgeAction('restart')"
+              [disabled]="matterBridgeRestartInProgress || matterBridgeInfo.get(+selectedBlock).status === 'pending'"
+              title="{{ 'menu.tooltip_restart' | translate }}"
+            >
+              @if (!matterBridgeRestartInProgress) {
+              <i class="fas fa-sync-alt"></i>
+              } @if (matterBridgeRestartInProgress) {
+              <i class="fas fa-spinner fa-pulse"></i>
+              }
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-danger"
+              (click)="doMatterBridgeAction('stop')"
+              [disabled]="matterBridgeRestartInProgress || matterBridgeInfo.get(+selectedBlock).status === 'down' || matterBridgeInfo.get(+selectedBlock).status === 'unknown'"
+              title="{{ 'accessories.control.stop' | translate }}"
+            >
+              <i class="fas fa-stop"></i>
+            </button>
+          </div>
+        </div>
+      </li>
+      }
+      <!-- Show restart message if bridge doesn't exist yet -->
+      @if (!matterBridgeInfo.get(+selectedBlock)) {
+      <li class="list-group-item text-center">
+        <p class="grey-text mb-0 py-3">{{ 'child_bridge.restart_homebridge' | translate }}</p>
+      </li>
+      }
+      <!-- Only show configuration fields if bridge exists -->
+      @if (matterBridgeInfo.get(+selectedBlock)) {
+      <li class="list-group-item d-flex flex-column flex-md-row align-items-center">
+        <label class="mb-2 mb-md-0 w-100 w-md-50">{{ 'users.label_username' | translate }}</label>
+        <div class="text-start text-md-end w-100 w-md-50 grey-text font-monospace">
+          {{ matterBridgeInfo.get(+selectedBlock).serialNumber }}
+        </div>
+      </li>
+      <li class="list-group-item d-flex flex-column flex-md-row align-items-center">
+        <label class="mb-2 mb-md-0 w-100 w-md-50">{{ 'accessories.bridge_port' | translate }}</label>
+        <div class="text-start text-md-end w-100 w-md-50 grey-text font-monospace">
+          {{ configBlocks[selectedBlock]._matter.port }}
+        </div>
+      </li>
+      <li class="list-group-item d-flex flex-column flex-md-row align-items-center">
+        <label class="mb-2 mb-md-0 w-100 w-md-50">{{ 'settings.matter.name' | translate }}</label>
+        <div class="text-start text-md-end w-100 w-md-50">
+          <input
+            type="text"
+            class="form-control custom-input"
+            [(ngModel)]="configBlocks[selectedBlock]._matter.name"
+            placeholder="Homebridge Matter"
+          />
+        </div>
+      </li>
+      <li class="list-group-item d-flex justify-content-between align-items-center flex-row pb-2">
+        <span class="text-start">{{ 'child_bridge.config.debug' | translate }} <code>-D</code></span>
+        <div class="text-end grey-text d-flex align-items-center">
+          <input
+            type="checkbox"
+            class="rendux-input"
+            [id]="'matterDebugMode_' + selectedBlock"
+            [(ngModel)]="configBlocks[selectedBlock]._matter.debug"
+            [attr.aria-label]="'settings.startup.debug' | translate"
+          />
+          <label [for]="'matterDebugMode_' + selectedBlock" class="rendux-label"></label>
+        </div>
+      </li>
+
+      <!-- Commissioning Window Controls (only show for commissioned bridges) -->
+      @if (matterBridgeInfo.get(+selectedBlock) && matterBridgeInfo.get(+selectedBlock).status === 'ok' &&
+      matterBridgeInfo.get(+selectedBlock).commissioned) {
+      <li class="list-group-item border-top">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold">
+            <i class="fas fa-key me-1"></i>
+            {{ 'matter.commissioning_window' | translate }}
+          </span>
+          @if (commissioningWindowOpen.get(+selectedBlock)) {
+          <span class="badge bg-success">
+            <i class="fas fa-unlock me-1"></i>
+            {{ 'matter.window_open' | translate }}
+          </span>
+          } @else {
+          <span class="badge bg-secondary">
+            <i class="fas fa-lock me-1"></i>
+            {{ 'matter.window_closed' | translate }}
+          </span>
+          }
+        </div>
+
+        @if (commissioningWindowOpen.get(+selectedBlock)) {
+        <!-- Show commissioning info when window is open -->
+        <div class="alert alert-info mb-2">
+          <div class="small">
+            <i class="fas fa-clock me-1"></i>
+            {{ 'matter.expires_in' | translate }}: {{ getCommissioningTimeRemaining(+selectedBlock) }}
+          </div>
+        </div>
+
+        <!-- Show QR code and manual code when commissioning window is open -->
+        <div class="text-center mb-3">
+          <app-qrcode
+            [data]="commissioningInfo.get(+selectedBlock)?.qrCode || matterBridgeInfo.get(+selectedBlock).qrCode"
+            class="mx-auto"
+            style="width: 150px; height: 150px"
+          >
+          </app-qrcode>
+          <p class="mx-auto mt-2 mb-1 font-monospace small">
+            {{ formatMatterPairingCode(commissioningInfo.get(+selectedBlock)?.manualPairingCode ||
+            matterBridgeInfo.get(+selectedBlock).manualPairingCode) }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-danger w-100"
+          (click)="closeCommissioningWindow(+selectedBlock)"
+          [disabled]="commissioningActionInProgress.get(+selectedBlock)"
+        >
+          @if (commissioningActionInProgress.get(+selectedBlock)) {
+          <i class="fas fa-spinner fa-pulse me-1"></i>
+          } @else {
+          <i class="fas fa-lock me-1"></i>
+          } {{ 'matter.close_window' | translate }}
+        </button>
+        } @else {
+        <!-- Show open button when window is closed -->
+        <div class="mb-2">
+          <label for="commissioningDuration" class="form-label small">
+            {{ 'matter.duration_minutes' | translate }}
+          </label>
+          <select id="commissioningDuration" class="form-select form-select-sm" [(ngModel)]="commissioningDuration">
+            <option [value]="5">5 {{ 'matter.minutes' | translate }}</option>
+            <option [value]="10">10 {{ 'matter.minutes' | translate }}</option>
+            <option [value]="15">15 {{ 'matter.minutes' | translate }}</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-success w-100"
+          (click)="openCommissioningWindow(+selectedBlock)"
+          [disabled]="commissioningActionInProgress.get(+selectedBlock)"
+        >
+          @if (commissioningActionInProgress.get(+selectedBlock)) {
+          <i class="fas fa-spinner fa-pulse me-1"></i>
+          } @else {
+          <i class="fas fa-unlock me-1"></i>
+          } {{ 'matter.open_window' | translate }}
+        </button>
+        }
+      </li>
+      }
+      <!-- End of commissioning window section -->
+      }
+      <!-- End of Matter bridge exists check -->
+      }
+      <!-- End of Matter bridge enabled check -->
+    </ul>
+
+    @if (deleteBridges.length || deleteMatterBridges.length) {
     <ngb-alert type="error" [dismissible]="false" class="mt-3 mb-0">
       <p>
-        {{ 'child_bridge.confirm_delete_1' | translate }} @if (deletingPairedBridge) { {{
-        'child_bridge.confirm_delete_2' | translate }} }
+        {{ 'child_bridge.confirm_delete_1' | translate }} @if (deletingPairedBridge || deletingCommissionedMatterBridge)
+        { {{ 'child_bridge.confirm_delete_2' | translate }} }
       </p>
       <div class="text-center">
         <ul class="d-inline-block text-start mb-0">
           @for (bridge of deleteBridges; track bridge) {
           <li>
+            <i class="fa-custom-hap me-1"></i>
             {{ bridge.bridgeName || this.deviceInfo[bridge.id]?.displayName }} (<span class="font-monospace"
               >{{ bridge.id }}</span
             >)
+          </li>
+          } @for (bridge of deleteMatterBridges; track bridge) {
+          <li>
+            <i class="fa-custom-matter me-1"></i>
+            {{ bridge.name }} @if (bridge.passcode) {(<span class="font-monospace">{{ bridge.passcode }}</span>)}
           </li>
           }
         </ul>
@@ -276,7 +609,7 @@
         {{ 'plugins.settings.label_open_config_editor' | translate }}
       </button>
     </ngb-alert>
-    } }
+    } } }
   </div>
   <div class="modal-footer justify-content-between">
     <div class="text-start">

@@ -238,10 +238,11 @@
                     {{ 'plugins.button_settings' | translate }}
                   </button>
                   <!-- // -->
-                  <!-- plugin logs -->
-                  @if (plugin.isConfigured && !plugin.disabled) {
-                  <button ngbDropdownItem (click)="viewPluginLog()">
-                    <i class="fas fa-wave-square"></i> {{ 'plugins.manage.plugin_logs' | translate }}
+                  <!-- Bridge Config - Single unified option for HAP and/or Matter bridges -->
+                  @if ((plugin.hasChildBridges || hasMatterBridges || (plugin.isConfigured && !plugin.disabled)) &&
+                  plugin.installedVersion && plugin.name !== 'homebridge-config-ui-x') {
+                  <button ngbDropdownItem (click)="openBridgeSettings()">
+                    <i class="fas fa-bridge"></i> {{ 'plugins.bridge_config' | translate }}
                   </button>
                   }
                   <!-- // -->
@@ -257,6 +258,13 @@
                   @if (!isMobile && plugin.name !== 'homebridge-config-ui-x') {
                   <button ngbDropdownItem (click)="openJsonEditor()">
                     <i class="fas fa-code"></i> {{ 'plugins.manage.json_config' | translate }}
+                  </button>
+                  }
+                  <!-- // -->
+                  <!-- plugin logs -->
+                  @if (plugin.isConfigured && !plugin.disabled) {
+                  <button ngbDropdownItem (click)="viewPluginLog()">
+                    <i class="fas fa-wave-square"></i> {{ 'plugins.manage.plugin_logs' | translate }}
                   </button>
                   }
                   <!-- // -->
@@ -278,69 +286,6 @@
                   @if (plugin.name !== 'homebridge-config-ui-x') {
                   <button ngbDropdownItem (click)="uninstallPlugin()">
                     <i class="fas fa-trash"></i> {{ 'plugins.button_uninstall' | translate }}
-                  </button>
-                  }
-                  <!-- // -->
-                  @if (!plugin.disabled && plugin.isConfigured && plugin.hasChildBridges && plugin.installedVersion &&
-                  plugin.name !== 'homebridge-config-ui-x') {
-                  <div class="dropdown-divider"></div>
-                  } @if (plugin.hasChildBridges && !plugin.disabled) {
-                  <!-- child bridge settings -->
-                  <button ngbDropdownItem (click)="openBridgeSettings()">
-                    <i class="fas fa-bridge"></i> {{ 'child_bridge.bridge_settings' | translate }}
-                  </button>
-                  <!-- // -->
-                  <!-- child bridge restart -->
-                  @if (!childBridgeRestartInProgress) {
-                  <button ngbDropdownItem (click)="doChildBridgeAction('restart')">
-                    <i class="icon-button fas fa-power-off"></i> {{ (setChildBridges.length > 1 ?
-                    'child_bridge.restart_plural' : 'child_bridge.restart') | translate }}
-                  </button>
-                  }
-                  <!-- // -->
-                  <!-- child bridge stop -->
-                  @if (!allChildBridgesStopped) {
-                  <button ngbDropdownItem (click)="doChildBridgeAction('stop')">
-                    <i class="fas fa-stop"></i> {{ (setChildBridges.length > 1 ? 'child_bridge.stop_plural' :
-                    'child_bridge.stop') | translate }}
-                  </button>
-                  }
-                  <!-- // -->
-                  <!-- child bridge start -->
-                  @if (allChildBridgesStopped) {
-                  <button ngbDropdownItem (click)="doChildBridgeAction('start')">
-                    <i class="fas fa-play"></i> {{ (setChildBridges.length > 1 ? 'child_bridge.start_plural' :
-                    'child_bridge.start') | translate }}
-                  </button>
-                  }
-                  <!-- // -->
-                  <!-- child bridge reset -->
-                  <button ngbDropdownItem (click)="resetChildBridges()">
-                    <i class="fas fa-broom"></i> {{ 'child_bridge.reset_accessories' | translate }}
-                  </button>
-                  <!-- // -->
-                  } @if (plugin.isConfigured && !plugin.hasChildBridges && !plugin.disabled &&
-                  !plugin.recommendChildBridge) {
-                  <div class="dropdown-divider"></div>
-                  }
-                  <!-- child bridge setup, when not recommended -->
-                  @if (plugin.isConfigured && !plugin.hasChildBridges && !plugin.disabled &&
-                  !plugin.recommendChildBridge) {
-                  <button ngbDropdownItem (click)="openBridgeSettings()">
-                    <i class="icon-button fas fa-bridge"></i>
-                    {{ 'child_bridge.setup' | translate }}
-                  </button>
-                  }
-                  <!-- // -->
-                  <!-- child bridge setup, edge case, when not configured, recommended, but update icon blocks setup -->
-                  @if (plugin.isConfigured && !plugin.hasChildBridges && !plugin.disabled && plugin.recommendChildBridge
-                  && plugin.updateAvailable) {
-                  <div class="dropdown-divider"></div>
-                  } @if (plugin.isConfigured && !plugin.hasChildBridges && !plugin.disabled &&
-                  plugin.recommendChildBridge && plugin.updateAvailable) {
-                  <button ngbDropdownItem (click)="openBridgeSettings()">
-                    <i class="icon-button fas fa-bridge"></i>
-                    {{ 'child_bridge.setup' | translate }}
                   </button>
                   }
                   <!-- // -->

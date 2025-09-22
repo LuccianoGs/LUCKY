@@ -33,6 +33,8 @@ export class ChildBridgesService {
       ref.componentInstance.bridges = childBridges.map(childBridge => ({
         name: childBridge.name,
         username: childBridge.username,
+        type: childBridge.type,
+        identifier: childBridge.identifier,
       }))
     } else {
       this.$modal.open(RestartHomebridgeComponent, {
@@ -43,14 +45,17 @@ export class ChildBridgesService {
   }
 
   /**
-   * Gets child bridges for a specific plugin
-   * @param pluginName - The name of the plugin to get child bridges for
-   * @returns Array of child bridges for the plugin
+   * Gets child bridges for a specific plugin using the unified endpoint
+   * @param pluginName - The name of the plugin to get bridges for
+   * @returns Array of child bridges (both HAP and Matter) for the plugin
    */
   private async getChildBridgesForPlugin(pluginName: string): Promise<ChildBridge[]> {
     try {
-      const data: ChildBridge[] = await firstValueFrom(this.$api.get('/status/homebridge/child-bridges'))
-      return data.filter(bridge => pluginName === bridge.plugin)
+      // Use the new unified endpoint that returns both HAP and Matter bridges
+      const bridges: ChildBridge[] = await firstValueFrom(
+        this.$api.get(`/child-bridges/plugin/${encodeURIComponent(pluginName)}`),
+      )
+      return bridges
     } catch (error) {
       console.error(error)
       this.$toastr.error(error.message, this.$translate.instant('toast.title_error'))

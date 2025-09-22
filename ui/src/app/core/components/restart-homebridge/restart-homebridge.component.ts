@@ -12,7 +12,22 @@ export class RestartHomebridgeComponent {
   private $activeModal = inject(NgbActiveModal)
   private $router = inject(Router)
 
+  public restartInProgress = false
+
+  public getIcon(): string {
+    return 'fa-power-off'
+  }
+
+  public getRestartMessage(): string {
+    return ''
+  }
+
+  public getButtonLabel(): string {
+    return 'Restart'
+  }
+
   public onRestartHomebridgeClick() {
+    this.restartInProgress = true
     void this.$router.navigate(['/restart'])
     this.$activeModal.close()
   }

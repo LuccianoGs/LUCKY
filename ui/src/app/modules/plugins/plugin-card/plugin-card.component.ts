@@ -11,7 +11,7 @@ import { ConfirmComponent } from '@/app/core/components/confirm/confirm.componen
 import { RestartHomebridgeComponent } from '@/app/core/components/restart-homebridge/restart-homebridge.component'
 import { DisablePluginComponent } from '@/app/core/manage-plugins/disable-plugin/disable-plugin.component'
 import { DonateComponent } from '@/app/core/manage-plugins/donate/donate.component'
-import { ChildBridge, Plugin } from '@/app/core/manage-plugins/manage-plugins.interfaces'
+import { ChildBridge, MatterBridge, Plugin } from '@/app/core/manage-plugins/manage-plugins.interfaces'
 import { ManagePluginsService } from '@/app/core/manage-plugins/manage-plugins.service'
 import { PluginLogsComponent } from '@/app/core/manage-plugins/plugin-logs/plugin-logs.component'
 import { MobileDetectService } from '@/app/core/mobile-detect.service'
@@ -46,6 +46,7 @@ export class PluginCardComponent implements OnInit {
   private $translate = inject(TranslateService)
   private $ws = inject(WsService)
   private io: IoNamespace
+  private ioMatter: IoNamespace
 
   @Input() plugin: Plugin
 
@@ -54,9 +55,15 @@ export class PluginCardComponent implements OnInit {
   public allChildBridgesStopped = false
   public childBridgeStatus = 'pending'
   public childBridgeRestartInProgress = false
+  public hasMatterBridges = false
+  public hasUncommissionedMatterBridges = false
+  public allMatterBridgesStopped = false
+  public matterBridgeStatus = 'pending'
+  public matterBridgeRestartInProgress = false
   public defaultIcon = 'assets/hb-icon.png'
   public isMobile: string
   public setChildBridges: ChildBridge[] = []
+  public setMatterBridges: MatterBridge[] = []
   public hb2Status = 'unknown' // 'hide' | 'supported' | 'unknown'
   public isAdmin = this.$auth.user.admin
 
@@ -84,9 +91,30 @@ export class PluginCardComponent implements OnInit {
     this.hb2Status = homebridgeVersion === '2' ? 'hide' : hbEngines.some((x: string) => (x.startsWith('^2') || x.startsWith('>=2'))) ? 'supported' : this.hb2Status
   }
 
+  // eslint-disable-next-line accessor-pairs
+  @Input() set matterBridges(matterBridges: MatterBridge[]) {
+    this.hasMatterBridges = matterBridges.length > 0
+    this.hasUncommissionedMatterBridges = matterBridges.filter(x => x.commissioned !== true).length > 0
+    this.allMatterBridgesStopped = matterBridges.filter(x => x.manuallyStopped === true).length === matterBridges.length
+
+    if (this.hasMatterBridges) {
+      // Get the "worse" status of all Matter bridges and use that for colour icon
+      if (matterBridges.some(x => x.status === 'down')) {
+        this.matterBridgeStatus = 'down'
+      } else if (matterBridges.some(x => x.status === 'pending')) {
+        this.matterBridgeStatus = 'pending'
+      } else if (matterBridges.some(x => x.status === 'ok')) {
+        this.matterBridgeStatus = 'ok'
+      }
+    }
+
+    this.setMatterBridges = matterBridges
+  }
+
   public ngOnInit(): void {
     this.isMobile = this.$md.detect.mobile()
     this.io = this.$ws.getExistingNamespace('child-bridges')
+    this.ioMatter = this.$ws.getExistingNamespace('matter-bridges')
 
     if (this.isMobile && this.plugin.displayName.toLowerCase().startsWith('homebridge ')) {
       this.plugin.displayName = this.plugin.displayName.replace(/^homebridge /i, '')
@@ -234,10 +262,31 @@ export class PluginCardComponent implements OnInit {
   }
 
   public uninstallPlugin() {
-    this.$plugin.uninstallPlugin(this.plugin, this.setChildBridges)
+    // Combine HAP and Matter bridges for uninstall
+    const allBridges = [...this.setChildBridges, ...this.setMatterBridges]
+    this.$plugin.uninstallPlugin(this.plugin, allBridges)
   }
 
   public resetChildBridges() {
-    this.$plugin.resetChildBridges(this.setChildBridges)
+    // Combine HAP and Matter bridges for reset
+    const allBridges = [...this.setChildBridges, ...this.setMatterBridges]
+    this.$plugin.resetChildBridges(allBridges)
+  }
+
+  public async doMatterBridgeAction(action: 'stop' | 'start' | 'restart') {
+    this.matterBridgeRestartInProgress = true
+    try {
+      for (const bridge of this.setMatterBridges) {
+        await firstValueFrom(this.ioMatter.request(`${action}-matter-bridge`, bridge.identifier))
+      }
+    } catch (error) {
+      console.error(error)
+      this.$toastr.error(this.$translate.instant('plugins.bridge.action_error', { action }), this.$translate.instant('toast.title_error'))
+      this.matterBridgeRestartInProgress = false
+    } finally {
+      setTimeout(() => {
+        this.matterBridgeRestartInProgress = false
+      }, action === 'restart' ? 12000 : 4000)
+    }
   }
 }

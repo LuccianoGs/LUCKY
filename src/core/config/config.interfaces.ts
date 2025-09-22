@@ -13,7 +13,7 @@ export interface StartupConfig {
   webroot?: string
 }
 
-interface PluginChildBridge {
+interface PluginHapBridge {
   username: string
   port?: number
   pin?: string
@@ -27,17 +27,25 @@ interface PluginChildBridge {
   }
 }
 
+interface PluginMatterBridge {
+  name?: string
+  port?: number
+  debug?: boolean
+}
+
 export interface PlatformConfig {
   platform: string
   name?: string
-  _bridge?: PluginChildBridge
+  _bridge?: PluginHapBridge
+  _matter?: PluginMatterBridge
   [key: string]: any
 }
 
 export interface AccessoryConfig {
   accessory: string
   name: string
-  _bridge?: PluginChildBridge
+  _bridge?: PluginHapBridge
+  _matter?: PluginMatterBridge
   [key: string]: any
 }
 

@@ -15,6 +15,14 @@ export class HomebridgeIpcService extends EventEmitter {
     'childBridgeMetadataResponse',
     'childBridgeStatusUpdate',
     'serverStatusUpdate',
+    'matterBridgeMetadataResponse',
+    'matterBridgeStatusUpdate',
+    'matterCommissioningInfoResponse',
+    'matterAccessoriesResponse',
+    'matterDeviceStatusUpdate',
+    'matterCommissioningStatus',
+    'matterCommissioningWindowResponse',
+    'matterCommissioningStatusResponse',
   ]
 
   constructor(

@@ -5,7 +5,7 @@ import { TranslateService } from '@ngx-translate/core'
  * @param translate - The translation service for localized strings
  * @returns Child bridge schema object
  */
-export function createChildBridgeSchema(translate: TranslateService) {
+export function createHapBridgeSchema(translate: TranslateService) {
   return {
     type: 'object',
     required: ['username'],
@@ -14,7 +14,7 @@ export function createChildBridgeSchema(translate: TranslateService) {
     properties: {
       username: {
         type: 'string',
-        title: translate.instant('accessories.bridge_username'),
+        title: translate.instant('users.label_username'),
         description: 'The child bridge username must be 6 pairs of colon-separated hexadecimal characters (A-F 0-9).\n'
           + 'Example: 0E:89:49:64:91:86.',
         pattern: '^([A-Fa-f0-9]{2}:){5}[A-Fa-f0-9]{2}$',

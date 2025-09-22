@@ -87,17 +87,44 @@ export class RemoveIndividualAccessoriesComponent implements OnInit {
 
   private async loadCachedAccessories() {
     try {
-      const [cachedAccessories, pairings] = await Promise.all([
+      const [cachedAccessories, bridges, config] = await Promise.all([
         firstValueFrom(this.$api.get('/server/cached-accessories')),
-        firstValueFrom(this.$api.get('/server/pairings')),
+        firstValueFrom(this.$api.get('/child-bridges')),
+        firstValueFrom(this.$api.get('/config-editor')),
       ])
 
-      const pairingMap = new Map<string, Pairing>(pairings.map((pairing: any) => [pairing._id, { ...pairing, accessories: [] }]))
+      // Create pairing map with proper username format
+      const pairingMap = new Map<string, Pairing>()
+
+      // Add main bridge to the map
+      const mainBridgeId = config.bridge?.username?.replace(/:/g, '') || ''
+      if (mainBridgeId) {
+        pairingMap.set(mainBridgeId, {
+          _id: mainBridgeId,
+          _username: config.bridge?.username || '',
+          name: config.bridge?.name || 'Homebridge',
+          _main: true,
+          accessories: [],
+        })
+      }
+
+      // Add child bridges to the map
+      bridges.forEach((bridge: any) => {
+        const bridgeId = bridge.username?.replace(/:/g, '')
+        if (bridgeId) {
+          pairingMap.set(bridgeId, {
+            ...bridge,
+            _id: bridgeId,
+            _username: bridge.username,
+            accessories: [],
+          })
+        }
+      })
+
       cachedAccessories
         .sort((a: any, b: any) => a.displayName.localeCompare(b.displayName))
         .forEach((accessory: any) => {
-          const mainPairing = pairings.find((pairing: any) => pairing._main)
-          const bridge = accessory.$cacheFile?.split('.')?.[1] || mainPairing._id
+          const bridge = accessory.$cacheFile?.split('.')?.[1] || mainBridgeId
           if (!this.selectedBridge || this.selectedBridge === bridge) {
             if (!pairingMap.has(bridge)) {
               pairingMap.set(bridge, {

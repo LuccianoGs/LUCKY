@@ -1,4 +1,4 @@
-export interface PluginChildBridge {
+export interface PluginHapBridge {
   username: string
   port?: number
   pin?: string
@@ -12,17 +12,25 @@ export interface PluginChildBridge {
   }
 }
 
+interface PluginMatterBridge {
+  name?: string
+  port?: number
+  debug?: boolean
+}
+
 export interface PlatformConfig {
   platform: string
   name?: string
-  _bridge?: PluginChildBridge
+  _bridge?: PluginHapBridge
+  _matter?: PluginMatterBridge
   [key: string]: any
 }
 
 export interface AccessoryConfig {
   accessory: string
   name: string
-  _bridge?: PluginChildBridge
+  _bridge?: PluginHapBridge
+  _matter?: PluginMatterBridge
   [key: string]: any
 }
 
@@ -55,6 +63,7 @@ export interface HomebridgeConfig {
 export interface ChildBridgeToRestart {
   name: string
   username: string
+  type?: 'hap' | 'matter'
 }
 
 export interface ConfigRestoreBackup {

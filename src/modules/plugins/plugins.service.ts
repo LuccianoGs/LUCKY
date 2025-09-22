@@ -1046,10 +1046,39 @@ export class PluginsService {
       },
     }
 
+    // Inject schema for _matter bridge setting (this is hidden, but prevents it getting removed)
+    const matterBridgeSchema = {
+      type: 'object',
+      notitle: true,
+      condition: {
+        functionBody: 'return false',
+      },
+      properties: {
+        name: {
+          type: 'string',
+        },
+        port: {
+          type: 'integer',
+          maximum: 65535,
+        },
+        vendorId: {
+          type: 'integer',
+        },
+        productId: {
+          type: 'integer',
+        },
+        debug: {
+          type: 'boolean',
+        },
+      },
+    }
+
     if (configSchema.schema && typeof configSchema.schema.properties === 'object') {
       configSchema.schema.properties._bridge = childBridgeSchema
+      configSchema.schema.properties._matter = matterBridgeSchema
     } else if (typeof configSchema.schema === 'object') {
       configSchema.schema._bridge = childBridgeSchema
+      configSchema.schema._matter = matterBridgeSchema
     }
 
     return configSchema

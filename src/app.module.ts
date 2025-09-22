@@ -12,6 +12,7 @@ import { ChildBridgesModule } from './modules/child-bridges/child-bridges.module
 import { ConfigEditorModule } from './modules/config-editor/config-editor.module'
 import { CustomPluginsModule } from './modules/custom-plugins/custom-plugins.module'
 import { LogModule } from './modules/log/log.module'
+import { MatterBridgesModule } from './modules/matter-bridges/matter-bridges.module'
 import { PlatformToolsModule } from './modules/platform-tools/platform-tools.module'
 import { PluginsModule } from './modules/plugins/plugins.module'
 import { ServerModule } from './modules/server/server.module'
@@ -33,6 +34,7 @@ import { UsersModule } from './modules/users/users.module'
     ConfigEditorModule,
     PlatformToolsModule,
     ChildBridgesModule,
+    MatterBridgesModule,
     BackupModule,
     LogModule,
     SetupWizardModule,

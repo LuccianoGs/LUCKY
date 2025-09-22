@@ -10,8 +10,8 @@
     ></button>
   </div>
   <div class="modal-body text-center">
-    <i class="fas fa-power-off primary-text mb-3" style="font-size: 75px"></i>
-    <p class="mb-0">{{ 'plugins.settings.restart_required' | translate }}</p>
+    <i class="fas {{ getIcon() }} primary-text mb-3" style="font-size: 75px"></i>
+    <p class="mb-0">{{ getRestartMessage() }}</p>
   </div>
   <div class="modal-footer justify-content-between">
     <div class="text-start">
@@ -27,8 +27,12 @@
     </div>
     <div class="text-center"></div>
     <div class="text-end">
-      <button type="button" class="btn btn-primary" (click)="onRestartHomebridgeClick()">
-        {{ 'menu.tooltip_restart' | translate }}
+      <button type="button" class="btn btn-primary" (click)="onRestartHomebridgeClick()" [disabled]="restartInProgress">
+        @if (!restartInProgress) {
+        <span>{{ getButtonLabel() }}</span>
+        } @else {
+        <span> <i class="fas fa-spinner fa-spin"></i> {{ 'menu.label_restart' | translate }} </span>
+        }
       </button>
     </div>
   </div>

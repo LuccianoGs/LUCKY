@@ -24,7 +24,8 @@ import { firstValueFrom } from 'rxjs'
 import { ApiService } from '@/app/core/api.service'
 import { ChildBridgesService } from '@/app/core/child-bridges.service'
 import { PluginsMarkdownDirective } from '@/app/core/directives/plugins.markdown.directive'
-import { createChildBridgeSchema } from '@/app/core/helpers/child-bridges-schema.helper'
+import { createHapBridgeSchema } from '@/app/core/helpers/hap-bridge-schema.helper'
+import { createMatterBridgeSchema } from '@/app/core/helpers/matter-bridge-schema.helper'
 import { Plugin } from '@/app/core/manage-plugins/manage-plugins.interfaces'
 import { ManagePluginsService } from '@/app/core/manage-plugins/manage-plugins.service'
 import { MobileDetectService } from '@/app/core/mobile-detect.service'
@@ -176,7 +177,8 @@ export class ManualConfigComponent implements OnInit, OnDestroy {
     const pluginAlias = this.schema?.pluginAlias || this.pluginAlias
     const schemaUri = `http://plugin/${pluginAlias}/config.json`
 
-    const childBridgeSchema = createChildBridgeSchema(this.$translate)
+    const hapBridgeSchema = createHapBridgeSchema(this.$translate)
+    const matterBridgeSchema = createMatterBridgeSchema(this.$translate)
 
     // Ensure required properties are present for the plugin type
     const existingRequired = schemaToUse.required || []
@@ -241,7 +243,8 @@ export class ManualConfigComponent implements OnInit, OnDestroy {
             required: requiredProperties,
             properties: {
               ...schemaToUse.properties,
-              _bridge: childBridgeSchema,
+              _bridge: hapBridgeSchema,
+              _matter: matterBridgeSchema,
             },
           },
         },
@@ -250,7 +253,8 @@ export class ManualConfigComponent implements OnInit, OnDestroy {
   }
 
   private createBasicSchema() {
-    const childBridgeSchema = createChildBridgeSchema(this.$translate)
+    const hapBridgeSchema = createHapBridgeSchema(this.$translate)
+    const matterBridgeSchema = createMatterBridgeSchema(this.$translate)
 
     if (this.pluginType === 'platform') {
       // Platform template
@@ -270,7 +274,8 @@ export class ManualConfigComponent implements OnInit, OnDestroy {
             title: this.$translate.instant('accessories.name'),
             description: 'The name of the platform.',
           },
-          _bridge: childBridgeSchema,
+          _bridge: hapBridgeSchema,
+          _matter: matterBridgeSchema,
         },
       }
     } else {
@@ -290,7 +295,8 @@ export class ManualConfigComponent implements OnInit, OnDestroy {
             title: this.$translate.instant('accessories.name'),
             description: 'The name of the accessory.',
           },
-          _bridge: childBridgeSchema,
+          _bridge: hapBridgeSchema,
+          _matter: matterBridgeSchema,
         },
       }
     }

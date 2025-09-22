@@ -152,6 +152,34 @@ export class ManagePluginsService {
   }
 
   /**
+   * Open the plugin Matter bridge settings modal
+   *
+   * @param plugin
+   */
+  async matterBridgeSettings(plugin: Plugin) {
+    // Load the plugins schema
+    let schema: any
+    if (plugin.settingsSchema) {
+      try {
+        schema = await this.loadConfigSchema(plugin.name)
+      } catch (error) {
+        console.error(error)
+        this.$toastr.error(this.$translate.instant('plugins.toast_failed_to_load_plugin_schema'), this.$translate.instant('toast.title_error'))
+        return
+      }
+    }
+
+    const ref = this.$modal.open(PluginBridgeComponent, {
+      size: 'lg',
+      backdrop: 'static',
+    })
+
+    ref.componentInstance.schema = schema
+    ref.componentInstance.plugin = plugin
+    ref.componentInstance.isMatterBridge = true
+  }
+
+  /**
    * Open the plugin settings modal
    *
    * @param plugin

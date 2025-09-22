@@ -17,12 +17,14 @@ export class RestartChildBridgesComponent {
   private $toastr = inject(ToastrService)
   private $translate = inject(TranslateService)
 
-  @Input() bridges: { username: string, name: string }[] = []
+  @Input() bridges: { username: string, name: string, type?: 'hap' | 'matter', identifier?: string }[] = []
 
   public async onRestartChildBridgeClick() {
     try {
       for (const bridge of this.bridges) {
-        await firstValueFrom(this.$api.put(`/server/restart/${bridge.username}`, {}))
+        // Use the unified endpoint for both HAP and Matter bridges
+        const identifier = bridge.identifier || bridge.username
+        await firstValueFrom(this.$api.put(`/child-bridges/${identifier}/restart`, {}))
       }
       this.$toastr.success(
         this.$translate.instant('plugins.manage.child_bridge_restart'),

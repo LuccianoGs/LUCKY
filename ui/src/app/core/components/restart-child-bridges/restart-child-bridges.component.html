@@ -15,7 +15,13 @@
     <div class="text-center">
       <ul class="d-inline-block text-start mb-0">
         @for (bridge of bridges; track bridge) {
-        <li>{{ bridge.name }} (<span class="font-monospace">{{ bridge.username }}</span>)</li>
+        <li>
+          @if (bridge.type === 'matter') {
+          <i class="fa-solid fa-custom-matter me-1"></i>
+          } @else {
+          <i class="fa-solid fa-custom-hap me-1"></i>
+          } {{ bridge.name }} (<span class="font-monospace">{{ bridge.username }}</span>)
+        </li>
         }
       </ul>
     </div>

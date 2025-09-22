@@ -51,10 +51,13 @@ export class StatusController {
   }
 
   @ApiOperation({
-    summary: 'Return an array of the active child bridges and their status.',
+    summary: 'Return an array of the active HAP child bridges and their status.',
+    deprecated: true,
+    description: 'DEPRECATED: Use GET /child-bridges instead.',
   })
   @Get('/homebridge/child-bridges')
   async getChildBridges() {
+    // For backward compatibility, return child bridges
     return this.childBridgesService.getChildBridges()
   }
 

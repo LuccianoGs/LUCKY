@@ -214,7 +214,9 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
   public async onRestartChildBridgeClick(): Promise<void> {
     try {
       for (const bridge of this.childBridges) {
-        await firstValueFrom(this.$api.put(`/server/restart/${bridge.username}`, {}))
+        // Use unified endpoint that works for all bridge types
+        const identifier = bridge.identifier || bridge.username
+        await firstValueFrom(this.$api.put(`/child-bridges/${identifier}/restart`, {}))
       }
       const ref = this.$modal.open(PluginLogsComponent, {
         size: 'xl',
@@ -383,11 +385,8 @@ export class ManagePluginComponent implements OnInit, OnDestroy {
   }
 
   private async getChildBridges(): Promise<void> {
-    const data: ChildBridge[] = await firstValueFrom(this.$api.get('/status/homebridge/child-bridges'))
-    data.forEach((bridge) => {
-      if (this.pluginName === bridge.plugin) {
-        this.childBridges.push(bridge)
-      }
-    })
+    // Use unified endpoint to get all bridge types (HAP, Matter, External) for this plugin
+    const data: ChildBridge[] = await firstValueFrom(this.$api.get(`/child-bridges/plugin/${encodeURIComponent(this.pluginName)}`))
+    this.childBridges = data
   }
 }

@@ -75,7 +75,11 @@ export class UninstallPluginComponent implements OnInit {
     // Remove the child bridges if exists and specified by the user
     if (this.hasChildBridges && this.removeChildBridges) {
       try {
-        await Promise.all(this.childBridges.map(childBridge => this.removeChildBridge(childBridge.username.replace(/:/g, ''))))
+        await Promise.all(this.childBridges.map((childBridge) => {
+          // Use identifier for unified bridge removal (works for HAP, Matter, and External)
+          const id = childBridge.identifier || childBridge.username?.replace(/:/g, '')
+          return this.removeChildBridge(id)
+        }))
       } catch (error) {
         console.error(error)
       }
@@ -117,7 +121,8 @@ export class UninstallPluginComponent implements OnInit {
 
   private async removeChildBridge(id: string) {
     try {
-      await firstValueFrom(this.$api.delete(`/server/pairings/${id}`))
+      // Use unified endpoint for removing bridge pairing (works for HAP, Matter, and External)
+      await firstValueFrom(this.$api.delete(`/child-bridges/${id}/pairing?resetPairingInfo=true`))
     } catch (error) {
       console.error(error)
       this.$toastr.error(this.$translate.instant('plugins.uninstall_bridge_error'), this.$translate.instant('toast.title_error'))

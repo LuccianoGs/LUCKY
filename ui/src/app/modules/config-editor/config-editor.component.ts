@@ -12,7 +12,8 @@ import { firstValueFrom } from 'rxjs'
 import { ApiService } from '@/app/core/api.service'
 import { RestartChildBridgesComponent } from '@/app/core/components/restart-child-bridges/restart-child-bridges.component'
 import { RestartHomebridgeComponent } from '@/app/core/components/restart-homebridge/restart-homebridge.component'
-import { createChildBridgeSchema } from '@/app/core/helpers/child-bridges-schema.helper'
+import { createHapBridgeSchema } from '@/app/core/helpers/hap-bridge-schema.helper'
+import { createMatterBridgeSchema } from '@/app/core/helpers/matter-bridge-schema.helper'
 import { ChildBridge } from '@/app/core/manage-plugins/manage-plugins.interfaces'
 import { MobileDetectService } from '@/app/core/mobile-detect.service'
 import { MonacoEditorService } from '@/app/core/monaco-editor.service'
@@ -22,7 +23,7 @@ import {
   ChildBridgeToRestart,
   HomebridgeConfig,
   PlatformConfig,
-  PluginChildBridge,
+  PluginHapBridge,
 } from '@/app/modules/config-editor/config-editor.interfaces'
 import { ConfigRestoreComponent } from '@/app/modules/config-editor/config-restore/config-restore.component'
 
@@ -494,7 +495,8 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
 
     const uri = monaco.Uri.parse('a://homebridge/config.json')
 
-    const childBridgeSchema = createChildBridgeSchema(this.$translate);
+    const hapBridgeSchema = createHapBridgeSchema(this.$translate)
+    const matterBridgeSchema = createMatterBridgeSchema(this.$translate);
 
     (window as any).monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
       allowComments: false,
@@ -520,7 +522,7 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
                   },
                   username: {
                     type: 'string',
-                    title: this.$translate.instant('accessories.bridge_username'),
+                    title: this.$translate.instant('users.label_username'),
                     description: 'Homebridge username must be 6 pairs of colon-separated hexadecimal characters (A-F 0-9).\n'
                       + 'You should change this pin if you need to re-pair your instance with HomeKit.\n'
                       + 'Example: 0E:89:49:64:91:86.',
@@ -643,7 +645,8 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
                           title: this.$translate.instant('accessories.name'),
                           description: 'The name of the platform.',
                         },
-                        _bridge: childBridgeSchema,
+                        _bridge: hapBridgeSchema,
+                        _matter: matterBridgeSchema,
                       },
                     },
                     {
@@ -870,7 +873,7 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
                               type: 'array',
                               description: this.$translate.instant('settings.security.ui_control_desc'),
                               items: {
-                                title: this.$translate.instant('accessories.bridge_username'),
+                                title: this.$translate.instant('users.label_username'),
                                 type: 'string',
                                 pattern: '^([A-Fa-f0-9]{2}:){5}[A-Fa-f0-9]{2}$',
                               },
@@ -1002,7 +1005,8 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
                       title: this.$translate.instant('accessories.name'),
                       description: 'The name of the accessory.',
                     },
-                    _bridge: childBridgeSchema,
+                    _bridge: hapBridgeSchema,
+                    _matter: matterBridgeSchema,
                   },
                 },
               },
@@ -1082,13 +1086,13 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
     return rest
   }
 
-  private removeEmptyBridges(entries: (PlatformConfig | AccessoryConfig)[]): PluginChildBridge[] {
+  private removeEmptyBridges(entries: (PlatformConfig | AccessoryConfig)[]): PluginHapBridge[] {
     return entries
       .filter((p: PlatformConfig | AccessoryConfig) => p._bridge && Object.keys(p._bridge).length > 0)
       .map((p: PlatformConfig | AccessoryConfig) => p._bridge)
   }
 
-  private validateBridgesEqual(a: PluginChildBridge[], b: PluginChildBridge[]): boolean {
+  private validateBridgesEqual(a: PluginHapBridge[], b: PluginHapBridge[]): boolean {
     if (a.length !== b.length) {
       return false
     }
@@ -1254,41 +1258,68 @@ export class ConfigEditorComponent implements OnInit, OnDestroy {
       return 'full'
     }
 
-    // Check eight: apart from the ui config entry, if any of the changed entries do not have a '_bridge' key
+    // Check eight: apart from the ui config entry, if any of the changed entries do not have a '_bridge' or '_matter' key
     //   (or it is null or an empty object), we must do a full restart
-    const hasChangedEntriesWithoutBridge = changedEntries.some((entry: PlatformConfig | AccessoryConfig) => {
+    const hasChangedEntriesWithoutBridgeOrMatter = changedEntries.some((entry: PlatformConfig | AccessoryConfig) => {
       if (entry.platform === 'config') {
         return false
       }
-      return !entry._bridge || Object.keys(entry._bridge).length === 0
+      const hasBridge = entry._bridge && Object.keys(entry._bridge).length > 0
+      const hasMatter = entry._matter && Object.keys(entry._matter).length > 0
+      return !hasBridge && !hasMatter
     })
-    if (hasChangedEntriesWithoutBridge) {
+    if (hasChangedEntriesWithoutBridgeOrMatter) {
       return 'full'
     }
 
-    // At this point we have a list of the changed entries, and we know they all have a _bridge key
-    // Now we can start to form a list of the child bridges that we can restart.
+    // At this point we have a list of the changed entries, and we know they all have a _bridge or _matter key
+    // Check if any entries have _matter config - those require a full restart
+    const hasMatterChanges = changedEntries.some((entry: PlatformConfig | AccessoryConfig) => {
+      return entry._matter && Object.keys(entry._matter).length > 0
+    })
+    if (hasMatterChanges) {
+      return 'full' // Matter bridges require full restart when config changes
+    }
+
+    // Now we can start to form a list of the HAP child bridges that we can restart.
     try {
-      const data: ChildBridge[] = await firstValueFrom(this.$api.get('/status/homebridge/child-bridges'))
+      // Use unified endpoint to get all bridge types (HAP, Matter, External)
+      const childBridges: ChildBridge[] = await firstValueFrom(this.$api.get('/child-bridges'))
 
       // Match up the changed entries with the child bridges
-      changedEntries.forEach((entry: PlatformConfig | AccessoryConfig) => {
-        // Grab the username from the _bridge key, uppercase it, and find the matching child bridge
-        const configUsername = entry._bridge.username.toUpperCase()
-        const childBridge = data.find(({ username }) => username === configUsername)
-        if (childBridge) {
-          if (!this.childBridgesToRestart.some((b: ChildBridgeToRestart) => b.username === childBridge.username)) {
-            this.childBridgesToRestart.push({
-              name: childBridge.name,
-              username: childBridge.username,
-            })
-          }
-        } else {
-          return 'full' // child bridge not found, need full restart
-        }
-      })
+      for (const entry of changedEntries) {
+        if (entry._bridge && entry._bridge.username) {
+          // Handle HAP child bridges
+          const configUsername = entry._bridge.username.toUpperCase()
+          const childBridge = childBridges.find(({ username }) => username === configUsername)
 
-      return 'child' // child bridge restart is sufficient
+          if (childBridge) {
+            if (!this.childBridgesToRestart.some((b: ChildBridgeToRestart) => b.username === childBridge.username)) {
+              this.childBridgesToRestart.push({
+                name: childBridge.name,
+                username: childBridge.username,
+                type: childBridge.type || 'hap',
+              })
+            }
+          } else {
+            // Child bridge not found in running bridges - but it has a _bridge config
+            // We should still be able to restart it, so add it with the info we have
+            if (!this.childBridgesToRestart.some((b: ChildBridgeToRestart) => b.username === configUsername)) {
+              this.childBridgesToRestart.push({
+                name: entry._bridge.name || entry.name || 'Unknown Bridge',
+                username: configUsername,
+                type: 'hap',
+              })
+            }
+          }
+        }
+        // Note: Matter bridges are handled earlier by returning 'full' restart
+        // so we don't need to handle them here
+      }
+
+      // If we have changes but no child bridges to restart, we need a full restart
+      // (This can happen if the bridge configuration is invalid or missing)
+      return this.childBridgesToRestart.length > 0 ? 'child' : (changedEntries.length > 0 ? 'full' : 'none')
     } catch (error) {
       console.error('Error fetching child bridges:', error)
       return 'full' // api error, fallback to full restart

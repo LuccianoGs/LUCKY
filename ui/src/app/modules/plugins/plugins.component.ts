@@ -46,6 +46,7 @@ export class PluginsComponent implements OnInit, OnDestroy {
   private $ws = inject(WsService)
   private isSearchMode = false
   private io: IoNamespace
+  private ioMatter: IoNamespace
   private navigationSubscription: Subscription
 
   public mainError = false
@@ -53,6 +54,7 @@ export class PluginsComponent implements OnInit, OnDestroy {
   public tab: 'main' | 'stats' = 'main'
   public installedPlugins: Plugin[] = []
   public childBridges = []
+  public matterBridges = []
   public showSearchBar = false
   public showExitButton = false
   public isAdmin = this.$auth.user.admin
@@ -118,6 +120,22 @@ export class PluginsComponent implements OnInit, OnDestroy {
         Object.assign(existingBridge, data)
       } else {
         this.childBridges.push(data)
+      }
+    })
+
+    // Connect to Matter bridges namespace
+    this.ioMatter = this.$ws.connectToNamespace('matter-bridges')
+    this.ioMatter.connected.subscribe(() => {
+      this.getMatterBridgeMetadata()
+      this.ioMatter.socket.emit('monitor-matter-bridges')
+    })
+
+    this.ioMatter.socket.on('matter-bridge-status-update', (data) => {
+      const existingBridge = this.matterBridges.find(x => x.identifier === data.identifier)
+      if (existingBridge) {
+        Object.assign(existingBridge, data)
+      } else {
+        this.matterBridges.push(data)
       }
     })
 
@@ -232,8 +250,12 @@ export class PluginsComponent implements OnInit, OnDestroy {
     this.io.end()
   }
 
-  public getPluginChildBridges(plugin: Plugin) {
+  public getPluginHapBridges(plugin: Plugin) {
     return this.childBridges.filter(x => x.plugin === plugin.name)
+  }
+
+  public getPluginMatterBridges(plugin: Plugin) {
+    return this.matterBridges.filter(x => x.plugin === plugin.name)
   }
 
   private async loadInstalledPlugins() {
@@ -303,8 +325,15 @@ export class PluginsComponent implements OnInit, OnDestroy {
 
             plugin.hasChildBridges = plugin.isConfigured && configBlocks.some(x => x._bridge && x._bridge.username)
 
-            const pluginChildBridges = this.getPluginChildBridges(plugin)
+            const pluginChildBridges = this.getPluginHapBridges(plugin)
             plugin.hasChildBridgesUnpaired = pluginChildBridges.some(x => !x.paired)
+
+            // Add Matter bridge metadata
+            // Check both if plugin has Matter config blocks and if there are active Matter bridges
+            const hasMatterConfig = configBlocks.some(x => x._matter)
+            const pluginMatterBridges = this.getPluginMatterBridges(plugin)
+            plugin.hasMatterBridges = hasMatterConfig || pluginMatterBridges.length > 0
+            plugin.hasMatterBridgesUncommissioned = pluginMatterBridges.some(x => !x.commissioned)
 
             if (this.$settings.env.plugins?.hideUpdatesFor?.includes(plugin.name)) {
               plugin.updateAvailable = false
@@ -320,8 +349,16 @@ export class PluginsComponent implements OnInit, OnDestroy {
   }
 
   private getChildBridgeMetadata() {
-    this.io.request('get-homebridge-child-bridge-status').subscribe((data) => {
-      this.childBridges = data
+    // Use unified endpoint to get all bridges in one call
+    this.io.request('get-bridge-status').subscribe((data: any[]) => {
+      // Separate into HAP and Matter for backward compatibility with existing component inputs
+      this.childBridges = data.filter(b => b.type === 'hap' || !b.type) // Default to HAP if no type
+      this.matterBridges = data.filter(b => b.type === 'matter')
     })
+  }
+
+  private getMatterBridgeMetadata() {
+    // Deprecated - now handled by getChildBridgeMetadata
+    // Kept for backward compatibility but does nothing
   }
 }

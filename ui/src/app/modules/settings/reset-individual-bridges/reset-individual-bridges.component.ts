@@ -48,8 +48,8 @@ export class ResetIndividualBridgesComponent implements OnInit {
 
   public removeBridges() {
     this.clicked = true
-    return this.$api.delete('/server/pairings', {
-      body: this.toDelete,
+    return this.$api.delete('/child-bridges', {
+      body: this.toDelete.map(bridge => ({ username: bridge.id, resetPairingInfo: bridge.resetPairingInfo })),
     }).subscribe({
       next: () => {
         this.$toastr.success(this.$translate.instant('reset.bridge_ind.done'), this.$translate.instant('toast.title_success'))
@@ -72,13 +72,24 @@ export class ResetIndividualBridgesComponent implements OnInit {
 
   private async loadPairings() {
     try {
-      const pairings = (await firstValueFrom(this.$api.get('/server/pairings')))
-        .filter((pairing: any) => !pairing._main)
+      const bridges = (await firstValueFrom(this.$api.get('/child-bridges')))
+        .map((bridge: any) => ({
+          ...bridge,
+          // For HAP/external bridges, remove colons from MAC address; for Matter bridges, use serialNumber as-is
+          _id: (bridge.type === 'hap' || bridge.type === 'external') ? bridge.username?.replace(/:/g, '') : bridge.username,
+          _username: bridge.username,
+          _isPaired: bridge.paired || bridge.commissioned || false,
+          _category: bridge.type === 'external' ? bridge.category : 'bridge',
+          _main: false, // Child bridges are never the main bridge
+        }))
         .sort((a, b) => a.name.localeCompare(b.name))
 
-      this.pairingsChildActive = pairings.filter((pairing: any) => pairing._category === 'bridge' && !pairing._couldBeStale)
-      this.pairingsNonChild = pairings.filter((pairing: any) => pairing._category !== 'bridge')
-      this.pairingsChildStale = pairings.filter((pairing: any) => pairing._category === 'bridge' && pairing._couldBeStale)
+      // Include Matter bridges with HAP bridges in the active list
+      this.pairingsChildActive = bridges.filter((bridge: any) =>
+        (bridge.type === 'hap' || bridge.type === 'matter') && bridge.status !== 'down')
+      this.pairingsNonChild = bridges.filter((bridge: any) => bridge.type === 'external')
+      this.pairingsChildStale = bridges.filter((bridge: any) =>
+        (bridge.type === 'hap' || bridge.type === 'matter') && bridge.status === 'down')
     } catch (error) {
       console.error(error)
       this.$toastr.error(this.$translate.instant('settings.unpair_bridge.load_error'), this.$translate.instant('toast.title_error'))

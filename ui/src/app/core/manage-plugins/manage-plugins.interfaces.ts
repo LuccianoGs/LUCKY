@@ -16,6 +16,8 @@ export interface Plugin {
   globalInstall: boolean
   hasChildBridges: boolean
   hasChildBridgesUnpaired: boolean
+  hasMatterBridges?: boolean
+  hasMatterBridgesUncommissioned?: boolean
   icon?: string
   installPath: string
   installedVersion: string
@@ -51,17 +53,52 @@ export interface Plugin {
 }
 
 export interface ChildBridge {
+  // Common fields
   identifier: string
-  manuallyStopped: boolean
   name: string
-  paired: boolean
-  pid: number
-  pin: string
   plugin: string
-  port?: number
-  setupUri: string
   status: string
-  username: string
+  type?: 'hap' | 'matter'
+  manuallyStopped?: boolean
+  pid?: number
+  port?: number
+
+  // HAP-specific fields
+  username?: string
+  pin?: string
+  paired?: boolean
+  setupUri?: string
+
+  // Matter-specific fields
+  passcode?: number
+  discriminator?: number
+  vendorId?: number
+  productId?: number
+  qrCode?: string
+  manualPairingCode?: string
+  serialNumber?: string
+  deviceCount?: number
+  commissioned?: boolean
+}
+
+export interface MatterBridge {
+  type: 'matter'
+  status: 'pending' | 'ok' | 'down'
+  port?: number
+  passcode?: number
+  discriminator?: number
+  vendorId?: number
+  productId?: number
+  qrCode?: string
+  manualPairingCode?: string
+  serialNumber?: string
+  name: string
+  plugin: string
+  identifier: string
+  deviceCount: number
+  manuallyStopped?: boolean
+  pid?: number
+  commissioned?: boolean
 }
 
 export interface DeviceInfo {
