@@ -77,7 +77,8 @@ export class PluginBridgeComponent implements OnInit {
     // Bridges available for link can only be accessory blocks
     if (this.configBlocks[Number(index)].accessory) {
       for (const [i, bridge] of Array.from(this.bridgeCache.entries())) {
-        if (!this.deleteBridges.some(b => b.id === bridge.username)) {
+        // Only include bridges that are enabled and not marked for deletion
+        if (this.enabledBlocks[i] && !this.deleteBridges.some(b => b.id === bridge.username)) {
           if (i < Number(index)) {
             this.bridgesAvailableForLink.push({
               index: i.toString(),
@@ -203,6 +204,9 @@ export class PluginBridgeComponent implements OnInit {
       this.bridgeCache.set(Number(index), block._bridge)
       await this.getDeviceInfo(block._bridge.username)
     } else {
+      // Set enabled state to false
+      this.enabledBlocks[Number(index)] = false
+
       // Check for linked bridges
       if (this.accessoryBridgeLinks.some(link => link.index === index)) {
         this.accessoryBridgeLinks = this.accessoryBridgeLinks.filter(link => link.index !== index)
