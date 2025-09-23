@@ -11,6 +11,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - detect full restart needed after config (editor) update
 - fix microphone active state on accessory tile
 - fix air purifier off switch in control modal
+- use hb icon for child bridges, improve bridge config modal
 
 ### Homebridge Dependencies
 
