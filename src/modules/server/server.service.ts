@@ -65,20 +65,35 @@ export class ServerService {
    * Delete the cached accessory files for a single bridge.
    * @param id
    * @param cachedAccessoriesDir
+   * @param protocol - Which protocol to clean: 'hap', 'matter', or 'both'
    * @private
    */
-  private async deleteSingleDeviceAccessories(id: string, cachedAccessoriesDir: string) {
-    const cachedAccessories = join(cachedAccessoriesDir, `cachedAccessories.${id}`)
-    const cachedAccessoriesBackup = join(cachedAccessoriesDir, `.cachedAccessories.${id}.bak`)
+  private async deleteSingleDeviceAccessories(id: string, cachedAccessoriesDir: string, protocol: 'hap' | 'matter' | 'both' = 'both') {
+    // Clean HAP accessories
+    if (protocol === 'hap' || protocol === 'both') {
+      const cachedAccessories = join(cachedAccessoriesDir, `cachedAccessories.${id}`)
+      const cachedAccessoriesBackup = join(cachedAccessoriesDir, `.cachedAccessories.${id}.bak`)
 
-    if (await pathExists(cachedAccessories)) {
-      await unlink(cachedAccessories)
-      this.logger.warn(`Bridge ${id} accessory removal: removed ${cachedAccessories}.`)
+      if (await pathExists(cachedAccessories)) {
+        await unlink(cachedAccessories)
+        this.logger.warn(`Bridge ${id} HAP accessory removal: removed ${cachedAccessories}.`)
+      }
+
+      if (await pathExists(cachedAccessoriesBackup)) {
+        await unlink(cachedAccessoriesBackup)
+        this.logger.warn(`Bridge ${id} HAP accessory removal: removed ${cachedAccessoriesBackup}.`)
+      }
     }
 
-    if (await pathExists(cachedAccessoriesBackup)) {
-      await unlink(cachedAccessoriesBackup)
-      this.logger.warn(`Bridge ${id} accessory removal: removed ${cachedAccessoriesBackup}.`)
+    // Clean Matter storage
+    if (protocol === 'matter' || protocol === 'both') {
+      const deviceId = id.split(':').join('').toUpperCase()
+      const matterPath = join(this.configService.storagePath, 'matter', deviceId)
+
+      if (await pathExists(matterPath)) {
+        await remove(matterPath)
+        this.logger.warn(`Bridge ${id} Matter accessory removal: removed Matter bridge storage at ${matterPath}.`)
+      }
     }
   }
 
@@ -92,6 +107,8 @@ export class ServerService {
     const persistPath = join(this.configService.storagePath, 'persist')
     const accessoryInfo = join(persistPath, `AccessoryInfo.${id}.json`)
     const identifierCache = join(persistPath, `IdentifierCache.${id}.json`)
+    const deviceId = id.split(':').join('').toUpperCase()
+    const matterPath = join(this.configService.storagePath, 'matter', deviceId)
 
     try {
       const configFile = await this.configEditorService.getConfigFile()
@@ -160,6 +177,11 @@ export class ServerService {
     if (await pathExists(identifierCache)) {
       await unlink(identifierCache)
       this.logger.warn(`Bridge ${id} reset: removed ${identifierCache}.`)
+    }
+
+    if (await pathExists(matterPath)) {
+      await remove(matterPath)
+      this.logger.warn(`Bridge ${id} reset: removed Matter bridge storage at ${matterPath}.`)
     }
 
     await this.deleteDeviceAccessories(id)
@@ -232,6 +254,13 @@ export class ServerService {
     await remove(resolve(this.configService.storagePath, 'accessories'))
     await remove(resolve(this.configService.storagePath, 'persist'))
 
+    const deviceId = oldUsername.split(':').join('').toUpperCase()
+    const matterPath = join(this.configService.storagePath, 'matter', deviceId)
+    if (await pathExists(matterPath)) {
+      await remove(matterPath)
+      this.logger.warn(`Bridge ${oldUsername} reset: removed Matter bridge storage at ${matterPath}.`)
+    }
+
     this.logger.log('Homebridge bridge reset: accessories and persist directories were removed.')
   }
 
@@ -290,6 +319,7 @@ export class ServerService {
     device._isPaired = device.pairedClients && Object.keys(device.pairedClients).length > 0
     device._setupCode = this.generateSetupCode(device)
     device._couldBeStale = !device._main && device._category === 'bridge' && !pluginBlock
+    device._matter = !!(pluginBlock?._bridge?.matter)
 
     // Filter out some properties
     delete device.signSk
@@ -312,6 +342,59 @@ export class ServerService {
 
     // Remove the bridge cache files
     await this.deleteSingleDevicePairing(id, resetPairingInfo)
+
+    return { ok: true }
+  }
+
+  /**
+   * Remove Matter configuration from a child bridge
+   */
+  public async deleteDeviceMatterConfig(id: string) {
+    try {
+      const configFile = await this.configEditorService.getConfigFile()
+      const username = id.match(/.{1,2}/g).join(':').toUpperCase()
+
+      // Find the child bridge plugin block
+      const pluginBlocks = ([
+        ...(configFile.accessories || []),
+        ...(configFile.platforms || []),
+      ] as (AccessoryConfig | PlatformConfig)[])
+        .filter((block: any) => block._bridge?.username?.toUpperCase() === username.toUpperCase())
+
+      const pluginBlock = pluginBlocks.find((block: any) => block._bridge?.matter)
+
+      if (!pluginBlock) {
+        this.logger.error(`Failed to find Matter configuration for child bridge ${id}.`)
+        throw new NotFoundException(`Matter configuration not found for bridge ${id}`)
+      }
+
+      // Remove the matter configuration from the bridge
+      delete pluginBlock._bridge.matter
+      this.logger.warn(`Bridge ${id} Matter configuration removed from config.json.`)
+
+      // Save the config file
+      await this.configEditorService.updateConfigFile(configFile)
+    } catch (e) {
+      if (e instanceof NotFoundException) {
+        throw e
+      }
+      this.logger.error(`Failed to remove Matter configuration for child bridge ${id} as ${e.message}.`)
+      throw new InternalServerErrorException(`Failed to remove Matter configuration: ${e.message}`)
+    }
+
+    this.logger.warn(`Shutting down Homebridge before removing Matter storage for bridge ${id}...`)
+
+    // Wait for homebridge to stop
+    await this.homebridgeIpcService.restartAndWaitForClose()
+
+    // Delete the Matter storage directory
+    const deviceId = id.split(':').join('').toUpperCase()
+    const matterPath = join(this.configService.storagePath, 'matter', deviceId)
+
+    if (await pathExists(matterPath)) {
+      await remove(matterPath)
+      this.logger.warn(`Bridge ${id} Matter storage removed at ${matterPath}.`)
+    }
 
     return { ok: true }
   }
@@ -354,7 +437,7 @@ export class ServerService {
   /**
    * Remove multiple devices' accessories
    */
-  public async deleteDevicesAccessories(bridges: { id: string }[]) {
+  public async deleteDevicesAccessories(bridges: { id: string, protocol?: 'hap' | 'matter' | 'both' }[]) {
     this.logger.warn(`Shutting down Homebridge before removing accessories for paired bridges ${bridges.map(x => x.id).join(', ')}...`)
 
     // Wait for homebridge to stop.
@@ -362,9 +445,9 @@ export class ServerService {
 
     const cachedAccessoriesDir = join(this.configService.storagePath, 'accessories')
 
-    for (const { id } of bridges) {
+    for (const { id, protocol } of bridges) {
       try {
-        await this.deleteSingleDeviceAccessories(id, cachedAccessoriesDir)
+        await this.deleteSingleDeviceAccessories(id, cachedAccessoriesDir, protocol || 'both')
       } catch (e) {
         this.logger.error(`Failed to remove accessories for bridge ${id} as ${e.message}.`)
       }
@@ -481,17 +564,149 @@ export class ServerService {
     this.logger.warn('Shutting down Homebridge before removing cached accessories')
 
     try {
-      this.logger.log('Clearing all cached accessories...')
+      // Remove HAP cached accessories
+      this.logger.log('Clearing all HAP cached accessories...')
       for (const thisCachedAccessoriesPath of cachedAccessoryPaths) {
         if (await pathExists(thisCachedAccessoriesPath)) {
           await unlink(thisCachedAccessoriesPath)
           this.logger.warn(`Removed ${thisCachedAccessoriesPath}.`)
         }
       }
+
+      // Remove all Matter storage directories
+      const matterDir = join(this.configService.storagePath, 'matter')
+      if (await pathExists(matterDir)) {
+        this.logger.log('Clearing all Matter cached accessories...')
+        await remove(matterDir)
+        this.logger.warn(`Removed Matter storage directory at ${matterDir}.`)
+      }
     } catch (e) {
       this.logger.error(`Failed to clear all cached accessories at ${cachedAccessoriesPath} as ${e.message}.`)
       console.error(e)
       throw new InternalServerErrorException('Failed to clear Homebridge accessory cache - see logs.')
+    }
+
+    return { ok: true }
+  }
+
+  /**
+   * Returns all Matter accessories from all bridges
+   */
+  public async getMatterAccessories() {
+    const matterDir = join(this.configService.storagePath, 'matter')
+
+    // Check if matter directory exists
+    if (!await pathExists(matterDir)) {
+      return []
+    }
+
+    const matterBridges = (await readdir(matterDir))
+      .filter(x => x.match(/^[A-F0-9]+$/)) // Match bridge device IDs
+
+    const matterAccessories = []
+
+    await Promise.all(matterBridges.map(async (deviceId) => {
+      try {
+        const accessoriesPath = join(matterDir, deviceId, 'accessories.json')
+        if (await pathExists(accessoriesPath)) {
+          const accessories = await readJson(accessoriesPath)
+          if (Array.isArray(accessories)) {
+            for (const accessory of accessories) {
+              // Add metadata to identify which bridge this accessory belongs to
+              accessory.$deviceId = deviceId
+              accessory.$protocol = 'matter'
+              matterAccessories.push(accessory)
+            }
+          }
+        }
+      } catch (e) {
+        this.logger.error(`Failed to read Matter accessories for bridge ${deviceId}: ${e.message}`)
+      }
+    }))
+
+    return matterAccessories
+  }
+
+  /**
+   * Remove a single Matter accessory
+   */
+  public async deleteMatterAccessory(deviceId: string, uuid: string) {
+    const matterAccessoriesPath = join(this.configService.storagePath, 'matter', deviceId, 'accessories.json')
+
+    if (!await pathExists(matterAccessoriesPath)) {
+      this.logger.error(`Matter accessories file not found for bridge ${deviceId}`)
+      throw new NotFoundException()
+    }
+
+    this.logger.warn(`Shutting down Homebridge before removing Matter accessory ${uuid} from bridge ${deviceId}...`)
+
+    // Wait for homebridge to stop
+    await this.homebridgeIpcService.restartAndWaitForClose()
+
+    const matterAccessories = await readJson(matterAccessoriesPath) as Array<any>
+    const accessoryIndex = matterAccessories.findIndex(x => x.uuid === uuid)
+
+    if (accessoryIndex > -1) {
+      matterAccessories.splice(accessoryIndex, 1)
+      await writeJson(matterAccessoriesPath, matterAccessories, { spaces: 2 })
+      this.logger.warn(`Removed Matter accessory with UUID ${uuid} from bridge ${deviceId}.`)
+    } else {
+      this.logger.error(`Cannot find Matter accessory with UUID ${uuid} in bridge ${deviceId}.`)
+      throw new NotFoundException()
+    }
+
+    return { ok: true }
+  }
+
+  /**
+   * Remove multiple Matter accessories
+   */
+  public async deleteMatterAccessories(accessories: { deviceId: string, uuid: string }[]) {
+    this.logger.warn(`Shutting down Homebridge before removing Matter accessories ${accessories.map(x => x.uuid).join(', ')}.`)
+
+    // Wait for homebridge to stop
+    await this.homebridgeIpcService.restartAndWaitForClose()
+
+    // Group accessories by deviceId
+    const accessoriesByBridge = new Map<string, { uuid: string }[]>()
+
+    for (const { deviceId, uuid } of accessories) {
+      if (!accessoriesByBridge.has(deviceId)) {
+        accessoriesByBridge.set(deviceId, [])
+      }
+      accessoriesByBridge.get(deviceId).push({ uuid })
+    }
+
+    // Process each bridge's accessories
+    for (const [deviceId, bridgeAccessories] of accessoriesByBridge.entries()) {
+      const matterAccessoriesPath = join(this.configService.storagePath, 'matter', deviceId, 'accessories.json')
+
+      try {
+        if (!await pathExists(matterAccessoriesPath)) {
+          this.logger.error(`Matter accessories file not found for bridge ${deviceId}`)
+          continue
+        }
+
+        const matterAccessories = await readJson(matterAccessoriesPath) as Array<any>
+
+        for (const { uuid } of bridgeAccessories) {
+          try {
+            const accessoryIndex = matterAccessories.findIndex(x => x.uuid === uuid)
+            if (accessoryIndex > -1) {
+              matterAccessories.splice(accessoryIndex, 1)
+              this.logger.warn(`Removed Matter accessory with UUID ${uuid} from bridge ${deviceId}.`)
+            } else {
+              this.logger.error(`Cannot find Matter accessory with UUID ${uuid} in bridge ${deviceId}.`)
+            }
+          } catch (e) {
+            this.logger.error(`Failed to remove Matter accessory with UUID ${uuid} from bridge ${deviceId} as ${e.message}.`)
+          }
+        }
+
+        await writeJson(matterAccessoriesPath, matterAccessories, { spaces: 2 })
+      } catch (e) {
+        this.logger.error(`Failed to process Matter accessories for bridge ${deviceId} as ${e.message}.`)
+      }
     }
 
     return { ok: true }
@@ -658,6 +873,32 @@ export class ServerService {
     let port = randomPort()
     while (await tcpCheck(port)) {
       port = randomPort()
+    }
+
+    return { port }
+  }
+
+  /**
+   * Generate a random, unused port from the Matter port range (5530-5541) and return it
+   */
+  public async lookupUnusedMatterPort() {
+    const min = 5530
+    const max = 5541
+
+    const randomPort = () => Math.floor(Math.random() * (max - min + 1) + min)
+
+    let port = randomPort()
+    let attempts = 0
+    const maxAttempts = (max - min + 1) * 3 // Try 3 times the number of available ports
+
+    while (await tcpCheck(port) && attempts < maxAttempts) {
+      port = randomPort()
+      attempts++
+    }
+
+    // If we exhausted all attempts, throw an error
+    if (attempts >= maxAttempts) {
+      throw new InternalServerErrorException('No available ports in the Matter port range (5530-5541)')
     }
 
     return { port }
