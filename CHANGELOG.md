@@ -12,6 +12,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - bridges widget - show bridges as restarting on full restart
 - do not hide search button when no search results found
 - change session timeout from seconds to days, hours, minutes
+- add self-signed certificate generation feature
 
 ### Other Changes
 
