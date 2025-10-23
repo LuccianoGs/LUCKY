@@ -14,6 +14,7 @@ All notable changes to `homebridge-config-ui-x` will be documented in this file.
 - change session timeout from seconds to days, hours, minutes
 - add self-signed certificate generation feature
 - improve widget state around first data load
+- integration with updated homebridge version
 
 ### Other Changes
 
